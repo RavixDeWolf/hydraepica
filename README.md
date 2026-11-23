@@ -55,6 +55,7 @@ the terminal. The screen is read only for login and trust prompts.
 | `harness/gateway.py` | The one process that polls the bot. Users allow-list, routing, buttons, reactions, edits. |
 | `harness/head_lane.py` | One lane per head: queue, voice notes (STT), photos/albums, edits, mid-turn messages, replies. |
 | `harness/head_bridge.py` | Types prompts into a Claude Code REPL in tmux; one tmux server per head. Optional idle sleep frees an unused head's memory; the next message wakes it. |
+| `harness/login/` | `/auth` in your DM renews the host's Claude login when it expires: the bot sends the sign-in link, you paste the code back (it is deleted from the chat, never logged), and heads stuck on the login are restarted. Needs `pexpect`. |
 | `harness/hooks/head_hook.py` | Claude Code hook: every event to `events.jsonl`; permission requests wait for your tap. |
 | `harness/hooks/leakcheck.py` | Demo-safe lanes: a reply or step that would show an IP, a path, a key or a name you list is held, images OCR'd. |
 | `harness/vault.py` | Encrypted secrets: `set` / `list` (fingerprints) / `run --env`; `vault:NAME` in the config; a write-only form in the stage's Settings. |
@@ -97,7 +98,7 @@ keep `/api/push*` reachable from the host only.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 638 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 654 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```

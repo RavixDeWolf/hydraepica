@@ -3139,6 +3139,20 @@ if _LANE == "main":
         tgapi._reply(tok, m, text)
         return res
 
+    def _login_cmd(m, tok):
+        """/auth (renew the Claude login from the chat). A broken login module must never take the gateway down:
+        logged, then the message goes on."""
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "login"))
+            import login_cmd
+            return login_cmd.handle(m, tok, tgapi._reply, tgapi._api)
+        except Exception as e:
+            tgapi._log("head", event2="login_cmd_error", why=f"{type(e).__name__}: {e}"[:200])
+            if (m.get("text") or "").strip().lower().startswith("/auth"):
+                tgapi._reply(tok, m, f"/auth is broken right now ({type(e).__name__}); logged.")
+                return True
+            return False
+
     def handle(m, tok, prep=None) -> bool:      # noqa: F811 - routes by thread; the main head first, unchanged
         if topic_created(m, tok):
             return True
@@ -3152,6 +3166,8 @@ if _LANE == "main":
             tgapi._reply(tok, m, "This head is restarting for a rename. I didn't take that message; send it again in a minute.")
             return True
         if rename_head_cmd(m, tok):
+            return True
+        if _login_cmd(m, tok):                 # /auth + its pasted code, before any head sees them
             return True
         if delete_thread_cmd(m, tok):
             return True
