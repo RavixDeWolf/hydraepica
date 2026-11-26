@@ -131,6 +131,27 @@ def ensure():
     return True, "started"
 
 
+def reload_session(force=False):
+    """End the claude session and start it again (claude --continue keeps the conversation), so new MCP servers,
+    settings and CLAUDE.md load. A bridge restart alone keeps the old session. Refused while the head is working
+    unless forced. -> (ok, detail)."""
+    if not alive():
+        started, detail = ensure()
+        log("RELOAD: no session; %s" % detail)
+        return started, "no session; " + detail
+    st = classify_pane(capture(60), True)
+    if st != "idle" and not force:
+        log("RELOAD refused: head is %s" % st)
+        return False, "busy (%s); try again when it is idle" % st
+    rc, _, err = tmux("kill-session", "-t", SESSION)
+    if rc != 0:
+        log("RELOAD FAILED: kill-session rc=%d %s" % (rc, err.strip()[:120]))
+        return False, "kill-session failed: %s" % err.strip()[:120]
+    started, detail = ensure()
+    log("RELOAD: session restarted (%s)" % detail)
+    return started, "reloaded" if started else detail
+
+
 def lane_env(environ):
     """Env passed into a head's REPL. A lane head also gets its OWN headsafe probe route (HEADSAFE_SOCK/HEADSAFE_EVENTS,
     read by safety/headsafe.py), so a lane's self-edit probe goes to that lane, not to the main head. (2026-11-16: a lane's
@@ -398,6 +419,9 @@ def handle(req):
         return [{"t": "ack", "ok": detail in ("started", "already running"), "detail": detail, "started": started}]
     if t == "send":
         ok, d = send_text(req.get("text"))
+        return [{"t": "ack", "ok": True, "detail": d}] if ok else [{"t": "error", "error": d}]
+    if t == "reload":
+        ok, d = reload_session(bool(req.get("force")))
         return [{"t": "ack", "ok": True, "detail": d}] if ok else [{"t": "error", "error": d}]
     if t == "key":
         ok, d = send_key(req.get("key"))

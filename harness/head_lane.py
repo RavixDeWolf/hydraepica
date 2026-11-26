@@ -2389,10 +2389,11 @@ def _prep_media(tok, m, to_text=None, enqueue=None):
             tgapi._reply(tok, m, f"⚠️ Couldn't open that {media_kind(m) or 'attachment'} ({e}); your words went through.")
             return
         note_undelivered(refused=f"[{media_kind(m) or 'attachment'} that failed to process: {e}]")
-        try:
-            tgapi._reply(tok, m, f"⚠️ Couldn't process that {media_kind(m) or 'attachment'}: {e}")
-        except Exception:
-            pass
+        try:                                     # the notice rides the same network that just failed
+            tgapi._retry(lambda: tgapi._reply(tok, m, f"⚠️ Couldn't process that {media_kind(m) or 'attachment'}"
+                                                      f": {e}. Please send it again.", raise_=True), "fail_notice")
+        except Exception as e2:
+            tgapi._log("head", event2="fail_notice_lost", error=str(e2)[:200])
         _react(tok, m, "failed")
         return
     if m.get("_ctx"):

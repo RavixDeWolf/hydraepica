@@ -48,7 +48,7 @@ with sqlite3.connect(cl.CHATDB) as _c:
                " mode TEXT, role TEXT NOT NULL, content TEXT NOT NULL, model TEXT, ts REAL, thread_id TEXT, extra TEXT,"
                " user_id TEXT)")
 SENT = []
-pl._reply = lambda tok, m, text: SENT.append(text)
+pl._reply = lambda tok, m, text, raise_=False: SENT.append(text)
 
 def _mail_lane(name="mail"):
     """The real "mail" lane module, every state path pointed at a temp dir (never the live <state_dir>/mail)."""
@@ -1595,6 +1595,25 @@ class Prep(unittest.TestCase):
         self.assertEqual(got, [])
         self.assertTrue(any("Couldn't process that video" in x for x in SENT))
         self.assertIn("failed to process", hl.pending_notice())
+
+    def test_failure_notice_retried_when_the_network_blips(self):
+        import urllib.error
+        tries = []
+        def flaky(tok, m, text, raise_=False):
+            tries.append(text)
+            if len(tries) == 1:
+                if raise_:
+                    raise urllib.error.URLError("handshake timed out")
+                return
+            SENT.append(text)
+        real_r, real_sleep = pl._reply, hl.tgapi.time.sleep
+        pl._reply = flaky; hl.tgapi.time.sleep = lambda s: None
+        try:
+            hl._prep_media("t", self.m, to_text=lambda tok, m: (_ for _ in ()).throw(RuntimeError("x")), enqueue=lambda *a: None)
+        finally:
+            pl._reply = real_r; hl.tgapi.time.sleep = real_sleep
+        self.assertEqual(len(tries), 2)
+        self.assertIn("send it again", SENT[-1])
 
 
 class ClipAuto(unittest.TestCase):
