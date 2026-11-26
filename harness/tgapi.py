@@ -106,7 +106,7 @@ def mirror_out(method, kw, r, db=None, now=time.time, bot_id=None):
         return False
 
 
-def _reply(tok, m, text):
+def _reply(tok, m, text, raise_=False):
     kw = {"chat_id": m["chat"]["id"], "text": text, "reply_to_message_id": m.get("message_id")}
     if m.get("message_thread_id") is not None:
         kw["message_thread_id"] = m["message_thread_id"]
@@ -114,6 +114,8 @@ def _reply(tok, m, text):
         _api(tok, "sendMessage", **kw)
     except Exception as e:
         _log("reply_fail", error=str(e)[:200])
+        if raise_:
+            raise
 
 
 def _send_photo(tok, m, path, caption):
@@ -148,11 +150,49 @@ def _local_get_file(tok, file_id, opener=None):
     return r["result"]["file_path"]
 
 
-def _download(tok, file_id, dest, cloud=None, local=None, copy=None):
-    """Telegram file -> dest. The cloud Bot API refuses files over 20 MB ("file is too big", HTTP 400; Rav's 63 MB video
-    2026-11-01): then a local Bot API server fetches it (up to 2 GB) and it is copied from its disk. Logged."""
+def _transient(e):
+    """A network hiccup worth another try (TLS handshake timeout, reset, DNS blip), not a Telegram refusal."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code >= 500 or e.code == 429
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError, OSError))
+
+
+def _retry(fn, what, tries=4, sleep=time.sleep):
+    """fn() with bounded, logged retries on transient errors (2026-11-24: one TLS timeout lost a video)."""
+    for i in range(1, tries + 1):
+        try:
+            r = fn()
+            if i > 1:
+                _log("tg_retry_ok", what=what, attempt=i)
+            return r
+        except Exception as e:
+            if i == tries or not _transient(e):
+                if i > 1:
+                    _log("tg_retry_giveup", what=what, attempt=i, error=str(e)[:200])
+                raise
+            _log("tg_retry", what=what, attempt=i, error=str(e)[:200])
+            sleep(3 * i)
+
+
+def _download(tok, file_id, dest, cloud=None, local=None, copy=None, sleep=time.sleep):
+    """Telegram file -> dest. The cloud Bot API refuses files over 20 MB ("file is too big", HTTP 400; a 63 MB video
+    2026-11-01): then a local Bot API server fetches it (up to 2 GB) and it is copied from its disk. Logged.
+    Network hiccups are retried; a failed download never leaves a partial or empty file behind."""
     try:
-        fp = (cloud or (lambda: _api(tok, "getFile", file_id=file_id)))()["result"]["file_path"]
+        _download_once(tok, file_id, dest, cloud, local, copy, sleep)
+    except Exception:
+        try:
+            if os.path.exists(dest):
+                os.unlink(dest)
+        except OSError as e:
+            _log("tg_download_cleanup_fail", error=str(e)[:200])
+        raise
+
+
+def _download_once(tok, file_id, dest, cloud, local, copy, sleep):
+    try:
+        fp = _retry(lambda: (cloud or (lambda: _api(tok, "getFile", file_id=file_id)))(), "getFile",
+                    sleep=sleep)["result"]["file_path"]
     except urllib.error.HTTPError as e:
         if e.code != 400:
             raise
@@ -166,7 +206,7 @@ def _download(tok, file_id, dest, cloud=None, local=None, copy=None):
             raise
         _log("tg_download_local_ok", seconds=round(time.time() - t0, 1), bytes=os.path.getsize(dest) if os.path.exists(dest) else None)
         return
-    urllib.request.urlretrieve(f"https://api.telegram.org/file/bot{tok}/{fp}", dest)
+    _retry(lambda: urllib.request.urlretrieve(f"https://api.telegram.org/file/bot{tok}/{fp}", dest), "file", sleep=sleep)
 
 
 def _run_json(cmd, timeout):

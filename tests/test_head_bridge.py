@@ -157,3 +157,51 @@ def test_load_act_falls_back_to_events_then_now(monkeypatch, tmp_path):
     assert hb._load_act(now=777) == 500
     (tmp_path / "last_active").write_text("9999999999\n")
     assert hb._load_act(now=777) == 777                 # never in the future
+
+
+def _reloady(monkeypatch, state):
+    calls = []
+    monkeypatch.setattr(hb, "alive", lambda: True)
+    monkeypatch.setattr(hb, "capture", lambda n=60, ansi=False: ["x"])
+    monkeypatch.setattr(hb, "classify_pane", lambda lines, a=True: state)
+    monkeypatch.setattr(hb, "tmux", lambda *a: (calls.append(a), (0, "", ""))[1])
+    monkeypatch.setattr(hb, "ensure", lambda: (calls.append(("ensure",)), (True, "started"))[1])
+    monkeypatch.setattr(hb, "log", lambda *a: None)
+    return calls
+
+
+def test_reload_idle_kills_and_restarts(monkeypatch):
+    calls = _reloady(monkeypatch, "idle")
+    r = hb.handle({"t": "reload"})[0]
+    assert r["t"] == "ack" and r["detail"] == "reloaded"
+    assert calls[0][0] == "kill-session" and calls[1] == ("ensure",)
+
+
+def test_reload_refused_while_busy_unless_forced(monkeypatch):
+    calls = _reloady(monkeypatch, "busy")
+    r = hb.handle({"t": "reload"})[0]
+    assert r["t"] == "error" and "busy" in r["error"] and calls == []
+    assert hb.handle({"t": "reload", "force": True})[0]["t"] == "ack"
+
+
+def test_reload_kill_failure_is_said(monkeypatch):
+    _reloady(monkeypatch, "idle")
+    monkeypatch.setattr(hb, "tmux", lambda *a: (1, "", "no server"))
+    r = hb.handle({"t": "reload"})[0]
+    assert r["t"] == "error" and "no server" in r["error"]
+
+
+def test_head_reload_script_sends_reload_to_the_lane_socket(capsys):
+    import head_reload, config
+    seen = {}
+    class C:
+        def __init__(self, fam): pass
+        def settimeout(self, t): pass
+        def connect(self, p): seen["path"] = p
+        def sendall(self, b): seen["req"] = b
+        def recv(self, n): return b'{"t": "ack", "ok": true, "detail": "reloaded"}\n'
+        def close(self): pass
+    assert head_reload.main(["den", "--force"], connect=C) == 0
+    assert seen["path"] == os.path.join(config.STATE_DIR, "den", "head.sock")
+    assert b'"reload"' in seen["req"] and b'"force": true' in seen["req"]
+    assert head_reload.main([], connect=C) == 0 and seen["path"].endswith(os.path.join("main", "head.sock"))
