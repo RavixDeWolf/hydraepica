@@ -1,0 +1,46 @@
+# Features
+
+Everything HydraEpica does, grouped by what you'd use it for. Each item says when it was added; the
+[changelog](CHANGELOG.md) has the detail. `tools/features_page.py` builds
+the web version from this file.
+
+## Talking to heads
+
+- **One head per topic** (2026-11-12): every Telegram topic gets its own Claude Code session, folder and memory of the conversation.
+- **New topic, new head** (2026-11-12): make a topic and its head is set up for you; a message sent while it is still starting is told to wait (2026-11-19).
+- **Voice notes, photos, albums and files** (2026-11-12): voice is transcribed, media is saved and handed to the head.
+- **Replies, forwards and edits** (2026-11-12): a reply carries the message it answers, a forward says where it came from, an edit reaches the head.
+- **A comment and the forward after it are one turn** (2026-11-17), not two.
+- **Long work stays visible** (2026-11-15): still-working lines, progress pins that are never orphaned (2026-11-18), long replies delivered in full, and a Try again button after a dropped message.
+- **Hand work to another head** (2026-11-14) with `handoff.py`.
+- **`/j` from any product bot** (2026-11-12) reaches that product's own head; the answer comes back in that chat.
+
+## Staying in control
+
+- **Allow / Deny buttons** (2026-11-12): every permission prompt comes to your phone and waits for your tap.
+- **Owner-only** (2026-11-12): the bot answers only the people in its allow-list.
+- **Demo-safe leak check** (2026-11-15): a reply, image (read with OCR) or step label that would show an IP, a path, a key or a name you list is held back.
+- **Encrypted vault** (2026-11-15): secrets are stored encrypted and shown only as fingerprints, with a write-only form in the stage's Settings.
+- **`/auth`** (2026-11-23): renew the Claude login from the chat; the code you paste is deleted and never logged.
+- **Wrong Claude Code warning** (2026-11-15): a head about to start a different `claude` than configured says so.
+- **`ship_check`** (2026-11-12): the release gate for anything that catches, surfaces or gates; a green test suite alone does not pass it.
+
+## Keeping it running
+
+- **Idle sleep** (2026-11-17): an unused head's session ends to free memory; any message wakes it with the same conversation.
+- **Reload a head** (2026-11-26) so new MCP servers, settings and CLAUDE.md take effect, without losing the conversation.
+- **Safe self-edits** (2026-11-12): `headsafe` snapshots before a head changes itself and undoes the change if the head stops answering.
+- **Network blips are retried** (2026-11-26): photo and video downloads, and the notice when one fails, are retried and logged.
+- **Host load commands** (2026-11-15): `/ram /vram /storage /load /loadavg` for this machine or any in the config (Linux, Mac, Windows).
+
+## The stage
+
+- **A Mini App stage** (2026-11-12): heads put cards, images, video, galleries and sandboxed pages on your phone, with live camera, push-to-talk and casting to a TV.
+- **Highlight to comment** (2026-11-17): select text on a page, add a note, and Send hands the notes to the head that posted it.
+- **Pages report their own errors** (2026-11-15), with a snapshot, to the head that posted them.
+- **Skills for every head** (2026-11-14): the stage, Telegram tools, handoff, self-edit, shipping a gate, and smaller models.
+
+## Optional plugins
+
+- **Mail tab** (2026-11-15): your own mailbox over IMAP/SMTP, plain text only, confirms before sending or deleting.
+- **Re-check** (2026-11-15, off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn.
