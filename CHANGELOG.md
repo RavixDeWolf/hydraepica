@@ -1,0 +1,61 @@
+# Changelog
+
+Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
+`tools/changelog_page.py` builds the web version from this file.
+
+## 2026-11-26
+
+- **Photos and videos survive network blips.** A download that hits a network hiccup is retried up to 4 times (each
+  retry logged) instead of being lost with no message. A failed download no longer leaves an empty file behind, and the
+  "couldn't process that" notice is retried too, since it rides the same network that just failed. (commit 92137cb)
+- **Reload a head.** `systemctl --user reload harness-head@<lane>` restarts a head's Claude Code session in the same
+  conversation, so new MCP servers, settings and CLAUDE.md take effect. It refuses while the head is working unless
+  forced. (commit 92137cb)
+
+## 2026-11-23
+
+- **`/auth`: renew the Claude login from the chat.** When the login expires, send `/auth`. The bot sends a sign-in
+  link, you sign in on any device and paste the code back. The code is deleted from the chat and never logged, and heads
+  that were stuck on the expired login are restarted and told they're back. (commit aa02842)
+
+## 2026-11-19
+
+- **New topics no longer answer with a false error.** A message sent in a brand-new topic while its head was still
+  being set up (about a minute) got "can't answer right now". It is now told to wait and resend. Found by our first
+  outside beta tester. (commit 6abe64b)
+
+## 2026-11-18
+
+- **Progress pins are never orphaned.** A network blip keeps the same progress card instead of leaving a stale pinned
+  one, an unusable card is removed before a fresh one is posted, and a watcher that is stopped says so.
+  (commit 4488b52)
+- **HydraEpica is public** on GitHub under Apache-2.0.
+
+## 2026-11-17
+
+- **Idle sleep.** An unused head's session ends to free memory; any message wakes it with the same conversation.
+- **A comment and the forward sent right after it are one turn**, not two.
+- **Highlight-to-comment** on stage pages: select text, add a note, and Send hands the notes to the head that posted the page.
+- **A lane head's self-edit probe goes to that lane**, not the main head. (commit 1edd377)
+
+## 2026-11-15
+
+- **Host load commands**: `/ram /vram /storage /load /loadavg` on this machine or any machine in the config (Linux, Mac, Windows). (commit 7c26e30)
+- **Long work stays visible**: still-working lines, long replies delivered in full, a refused reply resent once, and a Try again button after a dropped message. (commit 2f902b7)
+- **Demo-safe leak check**: a reply, image (read with OCR) or step label that would show an IP, a path, a key or a name you list is held back. (commit 2aa5c93)
+- **Stage pages report their own errors** (with a snapshot) to the head that posted them. (commit 553a22b)
+- **Wrong Claude Code warning**: a head about to start a different `claude` than configured says so in its topic. (commit e24eef7)
+- **Encrypted vault** for secrets, with a write-only form in the stage's Settings. (commit 29192de)
+- **Mail tab** (optional plugin) for your own IMAP/SMTP mailbox. (commit 93976eb)
+- **Re-check plugin** (off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn. (commit 75ec24a)
+
+## 2026-11-14
+
+- **Skills for every head**: the stage, Telegram tools, handing work to another head, safe self-edits, shipping a gate,
+  and rules for running on smaller models. (commit 4e15479)
+
+## 2026-11-12
+
+- **First release**: the gateway, one lane and one Claude Code session per Telegram topic, Allow / Deny buttons for
+  permission prompts, the Mini App stage, `headsafe` self-edits with automatic undo, and `ship_check`.
+  (commit 7036e4f)
