@@ -7,7 +7,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 - **A stuck connection to Telegram no longer holds up every head.** If connecting to Telegram stalls, the gateway
   gives up after 6 seconds and tries again, instead of waiting up to 35 seconds while every head's messages queue
-  behind it. Nothing is lost: a message is only marked handled after it has been handled. (commit SHA)
+  behind it. Nothing is lost: a message is only marked handled after it has been handled. (commit 2ad4807)
 
 ## 2026-11-26
 
