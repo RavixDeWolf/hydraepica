@@ -8,12 +8,24 @@ the web version from this file.
 
 - **One head per topic** (2026-11-12): every Telegram topic gets its own Claude Code session, folder and memory of the conversation.
 - **New topic, new head** (2026-11-12): make a topic and its head is set up for you; a message sent while it is still starting is told to wait (2026-11-19).
-- **Voice notes, photos, albums and files** (2026-11-12): voice is transcribed, media is saved and handed to the head.
+- **Voice notes, photos, albums and files** (2026-11-12): voice is transcribed (you see what was heard right away), media is saved and handed to the head.
 - **Replies, forwards and edits** (2026-11-12): a reply carries the message it answers, a forward says where it came from, an edit reaches the head.
 - **A comment and the forward after it are one turn** (2026-11-17), not two.
 - **Long work stays visible** (2026-11-15): still-working lines, progress pins that are never orphaned (2026-11-18), long replies delivered in full, and a Try again button after a dropped message.
 - **Hand work to another head** (2026-11-14) with `handoff.py`.
 - **`/j` from any product bot** (2026-11-12) reaches that product's own head; the answer comes back in that chat.
+
+## Telegram, used fully
+
+- **Status on your message** (2026-11-12): your message gets 👀 when queued, ✍ while the head works, 🙏 when it needs your tap, then 👍 or 👎; 👌 means it joined the turn already running.
+- **Typing indicator that fits the work** (2026-11-12): "typing", "sending photo" or "sending video", depending on what the head is doing.
+- **Your reactions are feedback** (2026-11-12): react to an answer and the head hears it next turn, without starting a turn.
+- **Delete it in time and it never arrives** (2026-11-12): a queued message you delete is dropped before the head sees it.
+- **Rich replies** (2026-11-12): Claude's markdown becomes Telegram formatting (bold, code, links, lists, tables); long answers are split cleanly, never inside a code block.
+- **Commands** (2026-11-12): `/stop`, `/new`, `/status`, `/model`, `/usage`, `/thoughts` (what it was thinking) and `/show` (the last answer as a picture).
+- **Buttons, polls, pins and stickers** (2026-11-12): a head can ask with tap-able buttons and hears your tap as a turn.
+- **Files and round videos back to you** (2026-11-12): a head attaches a file with a `MEDIA:` line, or sends photos, voice, video and round video notes.
+- **Chat history as a tool** (2026-11-12): every message in and out is recorded, so a head can look up context, search, forward, copy, edit or delete its own messages.
 
 ## Staying in control
 
