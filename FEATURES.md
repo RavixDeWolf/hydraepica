@@ -43,6 +43,7 @@ the web version from this file.
 - **Reload a head** (2026-11-26) so new MCP servers, settings and CLAUDE.md take effect, without losing the conversation.
 - **Safe self-edits** (2026-11-12): `headsafe` snapshots before a head changes itself and undoes the change if the head stops answering.
 - **Network blips are retried** (2026-11-26): photo and video downloads, and the notice when one fails, are retried and logged.
+- **A stalled connection fails fast** (2026-12-02): the gateway gives up on a stuck connection to Telegram in 6 seconds and retries, so no head waits on it.
 - **Host load commands** (2026-11-15): `/ram /vram /storage /load /loadavg` for this machine or any in the config (Linux, Mac, Windows).
 
 ## The stage

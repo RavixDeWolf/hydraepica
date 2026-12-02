@@ -3,6 +3,12 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-02
+
+- **A stuck connection to Telegram no longer holds up every head.** If connecting to Telegram stalls, the gateway
+  gives up after 6 seconds and tries again, instead of waiting up to 35 seconds while every head's messages queue
+  behind it. Nothing is lost: a message is only marked handled after it has been handled. (commit SHA)
+
 ## 2026-11-26
 
 - **Photos and videos survive network blips.** A download that hits a network hiccup is retried up to 4 times (each
