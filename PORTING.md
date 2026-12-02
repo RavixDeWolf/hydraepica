@@ -18,6 +18,7 @@ Lab features that are not in the public core yet. Each one is tagged `hydra:core
 | `/auth`: renew the Claude login from the chat (sign-in link, pasted code, stuck heads restarted) | hydra:core | `harness/login/`, routed first in `harness/head_lane.py` |
 | Media downloads retry network blips (bounded, logged), never leave an empty file, and the failure notice is retried too | hydra:core | `harness/tgapi.py` (`_retry`, `_download`), `harness/head_lane.py` |
 | Reload a head: restart its session, same conversation, so new MCP servers / settings load; refused while it works | hydra:core | `harness/head_reload.py`, `reload` on the bridge socket, `ExecReload` in `deploy/harness-head@.service` |
+| A stalled connect/TLS handshake to Telegram gives up in 6 s and the poll retries (read limit stays 35 s), so one stuck connection no longer delays every head | hydra:core | `harness/gateway.py` (`api`, `connect_timeout`) |
 | A head about to start the wrong Claude Code says so in its topic | hydra:core | `harness/cli_check.py`, ExecStartPre in the head unit |
 | Vault: encrypted secrets, `vault:NAME` in the config, write-only add/replace from the stage's Settings | hydra:core | `harness/vault.py`, `/api/vault*` |
 | Mail tab: bring-your-own IMAP/SMTP, password from the vault | hydra:plugin | `harness/stage/mail.py`, `/api/mail*` (a new build; the lab's tab frames its own mail service) |

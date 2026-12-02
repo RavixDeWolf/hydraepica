@@ -36,10 +36,27 @@ def log(m):
         f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + m + "\n")
 
 
-def api(method, http_timeout=35, **kw):
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TOK}/{method}",
-                                 data=json.dumps(kw).encode(), headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=http_timeout))
+API_HOST, API_PORT = "api.telegram.org", 443   # module-level so a test can aim at a stalling server
+
+
+def api(method, http_timeout=35, connect_timeout=6, **kw):
+    """Connect + TLS handshake get their own short limit, so a stalled handshake fails in connect_timeout s (not
+    http_timeout) and the poll loop retries; one stuck connection no longer delays every head's messages. Nothing is
+    lost: an update is only acknowledged (offset) after it is handled. Non-200 raises HTTPError as urlopen did."""
+    import http.client
+    import ssl
+    c = http.client.HTTPSConnection(API_HOST, API_PORT, timeout=connect_timeout, context=ssl.create_default_context())
+    try:
+        c.connect()
+        c.sock.settimeout(http_timeout)
+        c.request("POST", f"/bot{TOK}/{method}", body=json.dumps(kw).encode(), headers={"Content-Type": "application/json"})
+        r = c.getresponse()
+        data = r.read()
+        if r.status != 200:
+            raise urllib.error.HTTPError(f"https://{API_HOST}/bot***/{method}", r.status, r.reason, r.headers, None)
+        return json.loads(data)
+    finally:
+        c.close()
 
 
 def offset(write=None):
