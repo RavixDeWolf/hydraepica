@@ -96,7 +96,9 @@ def run(kind, name, cmd, call=None, tick=20.0, beat=4.0):
 
 def _monitor(kind, name, events, call=None, tick=20.0, beat=4.0, cmd=None, t_start=None):
     base = {"chat_id": tg.OWNER, "message_thread_id": tg.default_thread()}
-    key = "bg-" + re.sub(r"[^a-z0-9]+", "-", name.lower())[:30]
+    # pid in the key: two jobs with the same name (every unnamed --watch is "background job") shared one slot, the second
+    # overwrote the first's card id, and the first card stayed pinned at 97% forever (2026-12-02)
+    key = "bg-" + re.sub(r"[^a-z0-9]+", "-", name.lower())[:30] + f"-{os.getpid()}"
     est, t0 = typical(name), t_start or time.time()
     state = {"pct": None, "last": ""}
     stop = threading.Event()

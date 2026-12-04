@@ -202,7 +202,23 @@ def handle(d, out=sys.stdout):
             append({"event": "recheck_error", "error": str(e)[:200]})
     if ev != "PermissionRequest" or not remote_active():
         append({"event": ev, "data": d})
+        if ev == "PostToolUseFailure":             # optional: a failed command is looked up in the lessons DB
+            try:
+                import fixhint
+                note = fixhint.hint(d, D)
+                if note:
+                    append({"event": "FixHint", "chars": len(note)})
+                    out.write(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUseFailure",
+                                                                 "additionalContext": note}}))
+            except Exception as e:                    # never break the head for a hint; log it
+                append({"event": "fixhint_error", "error": str(e)[:200]})
+            return
         if ev == "PostToolUse":
+            try:                                      # how the call after a lessons-DB hint ended
+                import fixhint
+                fixhint.outcome(d, D, True)
+            except Exception as e:
+                append({"event": "fixhint_error", "error": str(e)[:200]})
             try:
                 watch_background(d)
             except Exception as e:                    # never break the head for a progress bar; log it

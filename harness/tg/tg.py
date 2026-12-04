@@ -110,6 +110,21 @@ def _gone(e):
     return isinstance(e, urllib.error.HTTPError) and e.code == 400
 
 
+def _already_gone(e):
+    """Telegram says the card no longer exists ("message to delete/unpin not found"): it is removed, stop retrying.
+    2026-12-02: one lane kept 35 such ids as orphans and retried them on every tick forever."""
+    import urllib.error
+    if not isinstance(e, urllib.error.HTTPError) or e.code != 400:
+        return False
+    try:
+        body = getattr(e, "_jbody", None)
+        if body is None:
+            body = e.read().decode("utf-8", "replace"); e._jbody = body
+    except Exception:
+        body = str(e)
+    return "not found" in body
+
+
 def _remove(mid, call=None):
     """delete a progress card (that also drops its pin); if delete will not go, at least unpin it. -> True when done.
     2026-11-18: most edit failures were network blips, and each one used to orphan a pinned card."""
@@ -118,6 +133,8 @@ def _remove(mid, call=None):
             api(method, call, chat_id=OWNER, message_id=mid)
             return True
         except Exception as e:
+            if _already_gone(e):
+                return True                                # someone (the owner, a sibling job) already took it down
             tgapi._log("head_tg", event2="progress_remove_fail", method=method, message_id=mid, error=str(e)[:120])
     return False
 
@@ -132,6 +149,15 @@ def _sweep_orphans(st, call=None):
 
 
 def progress(args, base, thread, call=None):
+    """one lane's jobs share progress.json; without a lock two bg.py watchers each load, change and dump it, and the
+    loser's card falls out of the file: never marked done, its pin stays up at 97% (2026-12-02)."""
+    import fcntl
+    with open(PROGRESS_FILE + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        return _progress(args, base, thread, call)
+
+
+def _progress(args, base, thread, call=None):
     key = args[0]
     try:
         st = json.load(open(PROGRESS_FILE))

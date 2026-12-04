@@ -13,6 +13,11 @@ Lab features that are not in the public core yet. Each one is tagged `hydra:core
 | `/ram /vram /storage /load /loadavg` | hydra:core | `harness/hostload.py`; machines from `[machines]` in the config, Linux / Mac / Windows |
 | Still-working lines, long replies delivered, refused reply resent, drop / rate-limit retry + Try again | hydra:core | `harness/head_lane.py` |
 | Auto-mode refusals said in the thread | hydra:core | `PermissionDenied` hook event, said by the lane |
+| Late (follow-up) replies send their `MEDIA:` files | hydra:core | `relay_followups` in `harness/head_lane.py` |
+| Progress cards: one per job, locked state file, already-removed cards not retried | hydra:core | `harness/tg/tg.py`, `harness/tg/bg.py` |
+| `handoff.py --from <automation>`: a timer wakes its own head | hydra:core | `harness/tg/handoff.py` |
+| Fix hints from a lessons DB on a failed command | hydra:plugin | `harness/hooks/fixhint.py` (off until `fixhint.py add`), `PostToolUseFailure` in `templates/head_settings.json` |
+| Idle sleep: your own helpers ignored, kept-awake reason logged | hydra:core | `HEAD_SLEEP_HELPERS` in `deploy/harness-head@.service` |
 | Demo-safe leak check (reply text, OCR of images, step labels, mid-turn sends) | hydra:core | `harness/hooks/leakcheck.py`, names in `[leakcheck]` |
 | Stage html pages report errors and blank canvases (with a snapshot) to the head that posted them | hydra:core | `harness/stage/stage_report.py` |
 | `/auth`: renew the Claude login from the chat (sign-in link, pasted code, stuck heads restarted) | hydra:core | `harness/login/`, routed first in `harness/head_lane.py` |

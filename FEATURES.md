@@ -12,7 +12,7 @@ the web version from this file.
 - **Replies, forwards and edits** (2026-11-12): a reply carries the message it answers, a forward says where it came from, an edit reaches the head.
 - **A comment and the forward after it are one turn** (2026-11-17), not two.
 - **Long work stays visible** (2026-11-15): still-working lines, progress pins that are never orphaned (2026-11-18), long replies delivered in full, and a Try again button after a dropped message.
-- **Hand work to another head** (2026-11-14) with `handoff.py`.
+- **Hand work to another head** (2026-11-14) with `handoff.py`; a timer or watcher can wake its own head (2026-12-04).
 - **`/j` from any product bot** (2026-11-12) reaches that product's own head; the answer comes back in that chat.
 
 ## Telegram, used fully
@@ -24,7 +24,7 @@ the web version from this file.
 - **Rich replies** (2026-11-12): Claude's markdown becomes Telegram formatting (bold, code, links, lists, tables); long answers are split cleanly, never inside a code block.
 - **Commands** (2026-11-12): `/stop`, `/new`, `/status`, `/model`, `/usage`, `/thoughts` (what it was thinking) and `/show` (the last answer as a picture).
 - **Buttons, polls, pins and stickers** (2026-11-12): a head can ask with tap-able buttons and hears your tap as a turn.
-- **Files and round videos back to you** (2026-11-12): a head attaches a file with a `MEDIA:` line, or sends photos, voice, video and round video notes.
+- **Files and round videos back to you** (2026-11-12): a head attaches a file with a `MEDIA:` line, or sends photos, voice, video and round video notes; a late reply sends its files too (2026-12-04).
 - **Chat history as a tool** (2026-11-12): every message in and out is recorded, so a head can look up context, search, forward, copy, edit or delete its own messages.
 
 ## Staying in control
@@ -39,7 +39,7 @@ the web version from this file.
 
 ## Keeping it running
 
-- **Idle sleep** (2026-11-17): an unused head's session ends to free memory; any message wakes it with the same conversation.
+- **Idle sleep** (2026-11-17, off by default): an unused head's session ends to free memory; any message wakes it with the same conversation. Your own helper programs can be ignored, and the log says what kept a head awake (2026-12-04).
 - **Reload a head** (2026-11-26) so new MCP servers, settings and CLAUDE.md take effect, without losing the conversation.
 - **Safe self-edits** (2026-11-12): `headsafe` snapshots before a head changes itself and undoes the change if the head stops answering.
 - **Network blips are retried** (2026-11-26): photo and video downloads, and the notice when one fails, are retried and logged.
@@ -56,4 +56,5 @@ the web version from this file.
 ## Optional plugins
 
 - **Mail tab** (2026-11-15): your own mailbox over IMAP/SMTP, plain text only, confirms before sending or deleting.
+- **Fix hints** (2026-12-04, off until you add a lesson): when a command fails like one you've seen before, the head is shown the fix you recorded.
 - **Re-check** (2026-11-15, off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn.

@@ -3,6 +3,21 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-04
+
+- **Files in late replies arrive as files.** When a head finished a reply after its turn had already ended, a `MEDIA:`
+  line came through as plain text. It is now sent as the file, like in a normal reply. (commit SHA_A)
+- **Progress cards no longer get stuck.** Two background jobs could overwrite each other's progress card, leaving one
+  pinned at 97% forever. Each job now has its own card, and a card that someone already removed is no longer retried
+  forever. (commit SHA_A)
+- **A timer can wake its own head.** `handoff.py --to <lane> --from <name>` lets a scheduled job or watcher hand a task
+  to the head it belongs to. (commit SHA_A)
+- **Optional: the fix for a failure you've seen before.** Record a lesson with `fixhint.py add "error" "fix"`. When a
+  command fails with a matching error, the head is shown that fix as a suggestion to check, not an order. Matching is
+  strict, and nothing happens until you record a first lesson. (commit SHA_A)
+- **Idle sleep: your own helper programs no longer keep heads awake.** List them in `HEAD_SLEEP_HELPERS`. The bridge
+  log now says what kept an idle head awake, so this is easy to spot. (commit SHA_A)
+
 ## 2026-12-02
 
 - **A stuck connection to Telegram no longer holds up every head.** If connecting to Telegram stalls, the gateway

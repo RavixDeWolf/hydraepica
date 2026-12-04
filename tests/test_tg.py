@@ -196,6 +196,48 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual([c for c in calls if c[0] == "deleteMessage"][-1], ("deleteMessage", first))
         self.assertNotIn("_orphans", json.load(open(self.f)))
 
+    def test_card_already_gone_counts_as_removed(self):
+        """2026-12-02: 35 cards someone had already taken down were kept as orphans and retried forever"""
+        import io, urllib.error
+        gone = urllib.error.HTTPError("u", 400, "Bad Request", {}, io.BytesIO(b'{"description":"message to delete not found"}'))
+        call, calls = self._api({"deleteMessage": [gone]})
+        first = tg.run(["progress", "j", "10", "x"], call=call)["message_id"]
+        r = tg.run(["progress", "j", "done"], call=call)
+        self.assertTrue(r["deleted"])
+        self.assertNotIn("_orphans", json.load(open(self.f)))
+        self.assertNotIn(("unpinChatMessage", first), calls)                     # done at once, no fallback
+
+    def test_other_400s_are_not_taken_as_gone(self):
+        import io, urllib.error
+        e = urllib.error.HTTPError("u", 400, "Bad Request", {}, io.BytesIO(b'{"description":"message can\'t be deleted"}'))
+        self.assertFalse(tg._already_gone(e))
+        self.assertFalse(tg._already_gone(urllib.error.URLError("dns")))
+
+    def test_two_watchers_never_lose_a_card(self):
+        """2026-12-02: two jobs loaded, changed and dumped progress.json at once; the loser's card was never marked done"""
+        import threading
+        lock_seen = []
+        real_inner = tg._progress
+        def slow(*a, **k):
+            import fcntl
+            try:                                                                 # the lock must be held while we run
+                fd = os.open(tg.PROGRESS_FILE + ".lock", os.O_RDWR)
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB); lock_seen.append("free"); os.close(fd)
+            except OSError:
+                lock_seen.append("held")
+            return real_inner(*a, **k)
+        n = [0]
+        def call(m, kw):
+            n[0] += 1; return {"ok": True, "result": {"message_id": 500 + n[0]}}
+        tg._progress = slow
+        try:
+            ts = [threading.Thread(target=tg.run, args=(["progress", "k%d" % i, "10", "x"],), kwargs={"call": call}) for i in range(6)]
+            [t.start() for t in ts]; [t.join() for t in ts]
+        finally:
+            tg._progress = real_inner
+        self.assertEqual(set(lock_seen), {"held"})
+        self.assertEqual(sorted(k for k in json.load(open(self.f)) if not k.startswith("_")), ["k%d" % i for i in range(6)])
+
     def test_pin_names_the_thread(self):
         """a pin without message_thread_id is chat-wide and never shows in the thread (Rav saw no pin, 2026-10-27)"""
         calls = []
@@ -246,6 +288,24 @@ class BgTest(unittest.TestCase):
             calls.append((m, kw2)); return {"ok": True, "result": {"message_id": 9}}
         rc = self.bg.run("video", "t-job", cmd, call=call, tick=0.0, beat=0.05, **kw)
         return rc, calls
+
+    def test_two_same_name_jobs_get_their_own_card(self):
+        """2026-12-02: every unnamed --watch job shared one key; the second overwrote the first card's id"""
+        import inspect
+        src = inspect.getsource(self.bg._monitor)
+        self.assertIn('+ f"-{os.getpid()}"', src)
+        keys = []
+        real = tg.run
+        def spy(args, *a, **k):
+            if args and args[0] == "progress":
+                keys.append(args[1])
+            return real(args, *a, **k)
+        tg.run = spy
+        try:
+            self.go([sys.executable, "-c", "print('PROGRESS 50',flush=True)"])
+        finally:
+            tg.run = real
+        self.assertTrue(keys and all(k.endswith("-%d" % os.getpid()) for k in keys), keys)
 
     def test_parse_pct(self):
         P = self.bg.parse_pct

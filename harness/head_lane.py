@@ -2749,7 +2749,7 @@ def _lane_idle():
     return not (_state.get("running") or _state.get("busy_n") or _q)
 
 
-def relay_followups(tok, read=read_events, post=None):
+def relay_followups(tok, read=read_events, post=None, send_file=None):
     """-> number of follow-ups relayed. Idle lanes only; a lane with no Telegram thread (a relay-only product bot) is skipped."""
     if os.path.exists(FOLLOWUP_OFF) or not any(t for t in HEAD_THREADS.values()):
         return 0
@@ -2768,16 +2768,19 @@ def relay_followups(tok, read=read_events, post=None):
         body = ((r.get("data") or {}).get("last_assistant_message") or "").strip()
         if not body or "headsafe-probe-" in body:       # headsafe.py's liveness probe (TIK-1005) is answered in the REPL, not in the thread
             continue
+        body, files = media_lines(body)                 # 2026-12-02: MEDIA: lines go out as files here too, not as text
         for uid, tid in HEAD_THREADS.items():
             if not tid:
                 continue
             m = {"chat": {"id": uid}, "from": {"id": uid}, "message_thread_id": tid}
             try:
-                (post or (lambda t, mm, txt: _IO(t, mm).answer(txt)))(tok, m, FOLLOWUP_TAG + "\n\n" + body)
+                (post or (lambda t, mm, txt: _IO(t, mm).answer(txt)))(tok, m, FOLLOWUP_TAG + ("\n\n" + body if body else ""))
                 sent += 1
-                tgapi._log("head", event2="followup_relayed", lane=_LANE, chars=len(body))
+                tgapi._log("head", event2="followup_relayed", lane=_LANE, chars=len(body), files=len(files))
             except Exception as e:
                 tgapi._log("head", event2="followup_fail", lane=_LANE, error=str(e)[:200])
+            for p in files:                             # send_file says in the thread itself when a file fails
+                (send_file or (lambda t, mm, path: _IO(t, mm).send_file(path)))(tok, m, p)
     return sent
 
 
