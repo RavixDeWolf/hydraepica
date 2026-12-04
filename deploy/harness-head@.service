@@ -18,6 +18,10 @@ Environment="HEAD_CMD=claude --continue || claude"
 # session is ended to free its memory; the next message (or any send on the socket) starts it again with --continue.
 # 0 = never. 10800 = 3 h. The stage's Settings > Heads can keep chosen heads awake (always_on.json).
 Environment=HEAD_IDLE_SLEEP_S=0
+# long-lived helpers you start with every head (a browser proxy, a language server) are not work: list them as one
+# regular expression matched against the command line, or they keep the head awake forever. The bridge log says
+# "SLEEP held: ... background work: <name>" when something keeps an idle head up.
+#Environment=HEAD_SLEEP_HELPERS=browser_proxy\.py|my-watcher
 Environment=HEAD_ALWAYS_ON=%h/.local/state/harness/always_on.json
 ExecStartPre=/bin/mkdir -p %h/.local/state/harness/%i
 # say it loudly (in the topic) when this head would start a different claude than [head] cli; never blocks

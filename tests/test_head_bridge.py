@@ -2,6 +2,7 @@
 Every tmux call, screen and process list is faked; nothing touches a real tmux server or Claude Code."""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
 import os
+import re
 import sys
 import tempfile
 
@@ -205,3 +206,24 @@ def test_head_reload_script_sends_reload_to_the_lane_socket(capsys):
     assert seen["path"] == os.path.join(config.STATE_DIR, "den", "head.sock")
     assert b'"reload"' in seen["req"] and b'"force": true' in seen["req"]
     assert head_reload.main([], connect=C) == 0 and seen["path"].endswith(os.path.join("main", "head.sock"))
+
+
+def test_own_helpers_can_be_ignored_and_bad_pattern_is_harmless(monkeypatch):
+    """2026-12-03: a per-head helper process (a browser proxy) counted as work, so no head ever slept"""
+    proxy = "python3 /opt/tools/browser_proxy.py --port 9300"
+    assert not hb._is_helper(proxy)                                  # by default it is work
+    monkeypatch.setattr(hb, "_EXTRA_HELPER", re.compile(r"browser_proxy\.py"))
+    assert hb._is_helper(proxy)
+    assert not hb._is_helper("ffmpeg -i a.mp4 b.mp4")                # real work still counts
+    assert hb._is_helper("npx some-mcp-server")                      # the built-in list still applies
+
+
+def test_held_awake_by_background_work_is_logged_once(monkeypatch, tmp_path):
+    logs = []
+    monkeypatch.setattr(hb, "log", logs.append)
+    _sleepy(monkeypatch, tmp_path, ["❯ "], kids=["browser_proxy.py"])
+    hb.sleep_check(now=0)
+    for t in (4, 5, 6):
+        assert hb.sleep_check(now=t * 3600).startswith("background work")
+    held = [l for l in logs if "SLEEP held" in l]
+    assert len(held) == 1 and "browser_proxy.py" in held[0] and "HEAD_SLEEP_HELPERS" in held[0]

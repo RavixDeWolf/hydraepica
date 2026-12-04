@@ -231,7 +231,12 @@ def sleep_check(now=None):
         return "idle %d s" % idle
     busy_kids = working_children()
     if busy_kids:
-        return "background work: " + ", ".join(busy_kids[:3])
+        why = "background work: " + ", ".join(busy_kids[:3])
+        if _act.get("kept_awake") != why:          # logged once per change: a helper mistaken for work shows up here
+            _act["kept_awake"] = why
+            log("SLEEP held: idle %d min but %s (a long-lived helper? add it to HEAD_SLEEP_HELPERS)" % (idle // 60, why))
+        return why
+    _act.pop("kept_awake", None)
     try:
         with open(ASLEEP, "w") as f:
             f.write("%s asleep after %d s idle; the next message wakes it\n" % (time.strftime("%F %T"), idle))
@@ -251,6 +256,18 @@ def sleep_check(now=None):
 # Long-lived helpers every REPL keeps: MCP servers and the shell wrapper. Anything else under the REPL (a background
 # job, a BOB, a render) is real work, and a session with real work is never put to sleep.
 _HELPER = re.compile(r"(npm exec|npx|/node_modules/|mcp|desktop-commander|playwright|^node |^sh -c|^/bin/sh|^bash$|^-?bash|claude( |$))")
+# Your own long-lived helpers (a browser proxy, a language server, a watcher you start with every head) would keep a head
+# awake forever. Add them here as one regular expression matched against the process's command line (2026-12-03).
+_EXTRA = os.environ.get("HEAD_SLEEP_HELPERS", "").strip()
+try:
+    _EXTRA_HELPER = re.compile(_EXTRA) if _EXTRA else None
+except re.error as e:                              # a bad pattern must not stop the bridge; say so, ignore it
+    _EXTRA_HELPER = None
+    print("head_bridge: HEAD_SLEEP_HELPERS is not a valid regular expression (%s); ignored" % e, file=sys.stderr)
+
+
+def _is_helper(args):
+    return bool(_HELPER.search(args) or (_EXTRA_HELPER and _EXTRA_HELPER.search(args)))
 
 
 def working_children():
@@ -274,7 +291,7 @@ def working_children():
     while todo:
         for pid, args in kids.get(todo.pop(), []):
             todo.append(pid)
-            if not _HELPER.search(args):
+            if not _is_helper(args):
                 found.append(args.split()[0].rsplit("/", 1)[-1][:30] if args else pid)
     return found
 

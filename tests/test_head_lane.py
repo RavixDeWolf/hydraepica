@@ -3275,6 +3275,21 @@ class FollowUps(unittest.TestCase):
         self.assertEqual(hl.relay_followups("t", post=self.post), 0)
         self.assertEqual(len(self.posts), 2)
 
+    def test_a_followup_sends_its_media_lines_as_files_not_text(self):   # 2026-12-02
+        files = []
+        hl.relay_followups("t", post=self.post, send_file=lambda t, m, p: files.append(p))
+        self.ev("Stop", "Here is the cut.\nMEDIA:/x/short_preview.mp4")
+        self.assertEqual(hl.relay_followups("t", post=self.post, send_file=lambda t, m, p: files.append(p)), 1)
+        self.assertEqual(files, ["/x/short_preview.mp4"])
+        self.assertNotIn("MEDIA:", self.posts[0][1]); self.assertIn("Here is the cut.", self.posts[0][1])
+
+    def test_a_followup_of_only_a_file_still_goes_out(self):
+        files = []
+        hl.relay_followups("t", post=self.post, send_file=lambda t, m, p: files.append(p))
+        self.ev("Stop", "MEDIA:/x/a.png")
+        self.assertEqual(hl.relay_followups("t", post=self.post, send_file=lambda t, m, p: files.append(p)), 1)
+        self.assertEqual(files, ["/x/a.png"]); self.assertEqual(self.posts[0][1], hl.FOLLOWUP_TAG)   # just the tag, no blank tail
+
     def test_only_a_stop_with_words_counts(self):
         hl.relay_followups("t", post=self.post)
         for name in ("PreToolUse", "UserPromptSubmit", "LaneStop", "PermissionRequest", "StopFailure"):
