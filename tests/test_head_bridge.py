@@ -205,7 +205,7 @@ def test_head_reload_script_sends_reload_to_the_lane_socket(capsys):
     assert head_reload.main(["den", "--force"], connect=C) == 0
     assert seen["path"] == os.path.join(config.STATE_DIR, "den", "head.sock")
     assert b'"reload"' in seen["req"] and b'"force": true' in seen["req"]
-    assert head_reload.main([], connect=C) == 0 and seen["path"].endswith(os.path.join("main", "head.sock"))
+    assert head_reload.main([], connect=C) == 0 and seen["path"] == os.path.join(config.STATE_DIR, "head.sock")
 
 
 def test_own_helpers_can_be_ignored_and_bad_pattern_is_harmless(monkeypatch):

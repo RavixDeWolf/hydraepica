@@ -78,28 +78,54 @@ See [docs/failure-design.md](docs/failure-design.md) for why each safety piece e
 
 ## Set up
 
-Linux with systemd user services, Python 3.12, tmux, ffmpeg, and Claude Code installed and logged in.
+Linux with systemd user services, Python 3.12, tmux, ffmpeg and Claude Code. Use an ordinary, non-admin account
+made for the harness: the heads run commands as that user.
+
+**1. Claude Code, once by hand.** Run `claude` in a terminal: log in, pick a theme, accept the security note. The
+heads can't click through those first-run screens for you.
+
+**2. The bot.** Make one with @BotFather and keep its token. Your own Telegram id comes from @userinfobot.
+
+**3. Install.**
 
 ```bash
 git clone <this repo> ~/harness && cd ~/harness
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-mkdir -p ~/.config/harness && cp config.example.toml ~/.config/harness/config.toml   # edit: your Telegram id, names
+mkdir -p ~/.config/harness && cp config.example.toml ~/.config/harness/config.toml
+#   edit it: your Telegram id in owner_id and [[users]]; delete the sample users you don't need
 echo 'HARNESS_BOT_TOKEN=<token from @BotFather>' > ~/.config/harness/secrets.env && chmod 600 ~/.config/harness/secrets.env
 mkdir -p ~/heads/main/.claude && cp harness/templates/head_settings.json ~/heads/main/.claude/settings.json
 sed 's/{agent}/Atlas/' harness/templates/head_instructions.md > ~/heads/main/CLAUDE.md   # your agent's name
 python3 -c 'import sys; sys.path.insert(0, "harness"); import new_lane; new_lane.link_skills(sys.argv[1])' ~/heads/main
-cp deploy/*.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+mkdir -p ~/.config/systemd/user
+cp deploy/*.service ~/.config/systemd/user/ && cp -r 'deploy/harness-head@main.service.d' ~/.config/systemd/user/
+sudo loginctl enable-linger "$USER"        # keeps the heads running after you log out
+```
+
+Then run `cd ~/heads/main && claude` once, answer **Yes** to trusting the folder, and quit.
+
+**4. Check, then start.**
+
+```bash
+.venv/bin/python tools/preflight.py --enable-topics   # token, topics, users, Claude Code, units, lingering
+systemctl --user daemon-reload
 systemctl --user enable --now harness-gateway harness-stage harness-head@main
 ```
 
-Turn on topics in your private chat with the bot. Each topic you create gets its own head. For the phone stage,
-put an HTTPS reverse proxy in front of `~/.local/state/harness/stage.sock` and set it as the bot's Mini App URL;
-keep `/api/push*` reachable from the host only.
+`preflight` prints one line per check, with what to do about anything that needs fixing. `--enable-topics` turns
+on topics in your private chat with the bot through the Bot API, in case BotFather doesn't show that setting.
+
+**5. Talk to it.** Open your chat with the bot and create a topic: each topic gets its own head. A message outside
+any topic gets a reply telling you to use one. The heads ask before risky tools (`"defaultMode": "default"` in
+`~/heads/<head>/.claude/settings.json`); Allow / Deny comes to you as buttons.
+
+For the phone stage, put an HTTPS reverse proxy in front of `~/.local/state/harness/stage.sock` and set it as the
+bot's Mini App URL; keep `/api/push*` reachable from the host only.
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 693 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 704 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```

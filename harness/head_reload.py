@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def sock_path(lane):
     import config
-    return os.path.join(config.STATE_DIR, lane or "main", "head.sock")
+    lane = lane or "main"
+    return os.path.join(config.STATE_DIR if lane == "main" else os.path.join(config.STATE_DIR, lane), "head.sock")
 
 
 def main(argv=None, connect=None):

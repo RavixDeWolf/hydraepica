@@ -81,6 +81,10 @@ def mirror(m, update_id):
         log(f"MIRROR-FAIL {update_id}: {e}")
 
 
+NO_HEAD_MSG = ("This chat isn't connected to a head. Open a topic in this chat (or create one) and send your "
+               "message there; each topic is its own head.")
+
+
 def reply(m, text):
     kw = {"chat_id": m["chat"]["id"], "text": text, "reply_to_message_id": m.get("message_id")}
     if m.get("message_thread_id") is not None:
@@ -103,6 +107,10 @@ def handle_message(u):
         return
     text = m.get("text")
     if isinstance(text, str) and text.strip() and not text.startswith("/"):
+        if not llm.endpoints():   # no plain chat model set up: the message just isn't in a head's topic
+            log(f"NO-HEAD uid={uid} thread={m.get('message_thread_id')}")
+            reply(m, NO_HEAD_MSG)
+            return
         answer = llm.chat(text, CHAT_SYS, log=log)
         reply(m, answer or f"{config.AGENT_NAME} can't answer right now (no model reachable); it's logged.")
 
