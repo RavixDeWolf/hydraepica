@@ -58,3 +58,7 @@ the web version from this file.
 - **Mail tab** (2026-11-15): your own mailbox over IMAP/SMTP, plain text only, confirms before sending or deleting.
 - **Fix hints** (2026-12-04, off until you add a lesson): when a command fails like one you've seen before, the head is shown the fix you recorded.
 - **Re-check** (2026-11-15, off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn.
+
+## Setting up
+
+- **Setup check** (2026-12-07): `tools/preflight.py` checks the token, topics, users, Claude Code, services and lingering on a new machine, and can turn topics on.

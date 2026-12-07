@@ -3,6 +3,25 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-07
+
+Fixes from the first outside beta test, a fresh Ubuntu 24.04 machine. Every test passed there, but the services
+still needed hand fixes to run. (commit 6eca513)
+
+- **The main head finds its own files.** Its service now keeps the socket and state where the rest of the code
+  looks for them. Copy `deploy/harness-head@main.service.d` next to the units (see Set up).
+- **The services use the project's own Python.** The gateway and head services now run `.venv`, as the stage
+  already did, so the packages you installed are the ones that load.
+- **Heads find Claude Code under systemd.** The head service starts Claude Code by its full path.
+- **Setup check: `tools/preflight.py`.** It checks the bot token, topics, your user list, Claude Code, the
+  services and lingering, and tells you what to fix. `--enable-topics` turns topics on through the Bot API when
+  BotFather doesn't show that setting.
+- **A clearer message outside a topic.** It now tells you to send your message in a topic, instead of saying
+  "no model reachable".
+- **Heads ask before risky tools by default.** The head template now sets the permission mode explicitly.
+- **Fuller setup steps.** The README covers Claude Code's first-run screens, creating the systemd folder,
+  lingering and using a non-admin account.
+
 ## 2026-12-04
 
 - **Files in late replies arrive as files.** When a head finished a reply after its turn had already ended, a `MEDIA:`
