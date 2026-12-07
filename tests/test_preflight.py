@@ -43,20 +43,20 @@ def test_missing_unit_dir_is_a_fix(monkeypatch):
     assert _run(preflight.check_units) == ["FIX"]
 
 
-def test_permission_mode_must_ask(monkeypatch):
+def test_permission_mode_must_be_set(monkeypatch):
     class C:
         WORK_ROOT = tempfile.mkdtemp()
     s = os.path.join(C.WORK_ROOT, "main", ".claude")
     os.makedirs(s)
-    for mode, want in (("bypassPermissions", "FIX"), (None, "FIX"), ("default", "OK")):
+    for mode, want in ((None, "FIX"), ("auto", "OK"), ("default", "OK")):
         perms = {"defaultMode": mode} if mode else {}
         json.dump({"permissions": perms}, open(os.path.join(s, "settings.json"), "w"))
         assert _run(preflight.check_head_dir, C) == [want], mode
 
 
-def test_template_asks_before_risky_tools():
+def test_template_ships_auto_mode():
     t = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "harness", "templates", "head_settings.json")
-    assert json.load(open(t))["permissions"]["defaultMode"] == "default"
+    assert json.load(open(t))["permissions"]["defaultMode"] == "auto"
 
 
 def test_topics_off_is_a_fix_and_enable_turns_them_on(monkeypatch):

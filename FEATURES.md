@@ -30,6 +30,7 @@ the web version from this file.
 ## Staying in control
 
 - **Allow / Deny buttons** (2026-11-12): every permission prompt comes to your phone and waits for your tap.
+- **Auto mode by default** (2026-12-07): heads use their tools without asking; switch to `"default"` in the head's settings to get Allow / Deny on every risky tool (README, "Permission mode").
 - **Owner-only** (2026-11-12): the bot answers only the people in its allow-list.
 - **Demo-safe leak check** (2026-11-15): a reply, image (read with OCR) or step label that would show an IP, a path, a key or a name you list is held back.
 - **Encrypted vault** (2026-11-15): secrets are stored encrypted and shown only as fingerprints, with a write-only form in the stage's Settings.
