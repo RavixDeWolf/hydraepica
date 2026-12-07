@@ -5,7 +5,7 @@ After=network-online.target
 [Service]
 Type=simple
 EnvironmentFile=%h/.config/harness/secrets.env
-ExecStart=/usr/bin/python3 -B %h/harness/harness/gateway.py
+ExecStart=%h/harness/.venv/bin/python -B %h/harness/harness/gateway.py
 Restart=always
 RestartSec=5
 

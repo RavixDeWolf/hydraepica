@@ -25,7 +25,7 @@ sys.path.insert(0, _H)
 
 
 def _paths():
-    d = os.path.expanduser(os.environ.get("HEAD_STATE_DIR") or os.path.join(_state_root(), "main"))
+    d = os.path.expanduser(os.environ.get("HEAD_STATE_DIR") or _state_root())
     return d, os.path.join(d, "cli_check.log"), os.path.join(d, "CLI_MISMATCH"), os.path.join(d, "cli_check.sent.json")
 
 

@@ -85,6 +85,19 @@ class Gateway(unittest.TestCase):
         self.assertEqual(len(self.heads), 1)
         self.assertEqual(self.sent, [])
 
+    def test_outside_a_topic_with_no_chat_model_says_use_a_topic(self):
+        import llm
+        old, called = llm.endpoints, []
+        llm.endpoints, oldchat = (lambda: []), llm.chat
+        llm.chat = lambda *a, **k: called.append(1)
+        try:
+            self.g.handle(self.msg(config.OWNER_ID, thread=3))
+        finally:
+            llm.endpoints, llm.chat = old, oldchat
+        self.assertEqual(called, [])
+        self.assertEqual(self.sent[0][1]["text"], self.g.NO_HEAD_MSG)
+        self.assertNotIn("no model", self.g.NO_HEAD_MSG)
+
     def test_button_from_a_non_user_is_ignored(self):
         pressed = []
         self.g.CB_HANDLERS["hd:"] = lambda cq, d: pressed.append(d)

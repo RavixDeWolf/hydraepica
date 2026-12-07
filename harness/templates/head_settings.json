@@ -119,6 +119,7 @@
  "permissions": {
   "additionalDirectories": [
    "~/heads"
-  ]
+  ],
+  "defaultMode": "default"
  }
 }

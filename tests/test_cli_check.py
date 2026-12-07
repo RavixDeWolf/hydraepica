@@ -60,4 +60,4 @@ def test_main_never_raises():
 
 def test_unit_runs_it_before_the_head():
     u = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deploy", "harness-head@.service")).read()
-    assert "ExecStartPre=-/usr/bin/python3 -B %h/harness/harness/cli_check.py" in u
+    assert "ExecStartPre=-%h/harness/.venv/bin/python -B %h/harness/harness/cli_check.py" in u
