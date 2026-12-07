@@ -116,8 +116,23 @@ systemctl --user enable --now harness-gateway harness-stage harness-head@main
 on topics in your private chat with the bot through the Bot API, in case BotFather doesn't show that setting.
 
 **5. Talk to it.** Open your chat with the bot and create a topic: each topic gets its own head. A message outside
-any topic gets a reply telling you to use one. The heads ask before risky tools (`"defaultMode": "default"` in
-`~/heads/<head>/.claude/settings.json`); Allow / Deny comes to you as buttons.
+any topic gets a reply telling you to use one. Heads run in **auto mode** by default (see "Permission mode" below).
+
+### Permission mode
+
+Every head starts in Claude Code's **auto mode**: it uses its tools without stopping to ask you. This is set by
+`"defaultMode": "auto"` under `permissions` in each head's `~/heads/<head>/.claude/settings.json` (copied from
+`harness/templates/head_settings.json`).
+
+To be asked before risky tools instead:
+
+1. Open `~/heads/<head>/.claude/settings.json` (one per head; change the template too if you want new heads to match).
+2. Change `"defaultMode": "auto"` to `"defaultMode": "default"`.
+3. Restart that head: `systemctl --user restart harness-head@<head>`.
+
+From then on each permission prompt comes to your phone as Allow / Deny buttons. Other values Claude Code accepts:
+`"acceptEdits"` (file edits allowed, other tools ask) and `"plan"` (read-only planning). `tools/preflight.py` only
+checks that a mode is set; which one is your choice.
 
 For the phone stage, put an HTTPS reverse proxy in front of `~/.local/state/harness/stage.sock` and set it as the
 bot's Mini App URL; keep `/api/push*` reachable from the host only.

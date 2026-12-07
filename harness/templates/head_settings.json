@@ -120,6 +120,6 @@
   "additionalDirectories": [
    "~/heads"
   ],
-  "defaultMode": "default"
+  "defaultMode": "auto"
  }
 }

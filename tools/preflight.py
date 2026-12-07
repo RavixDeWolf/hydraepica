@@ -144,9 +144,9 @@ def check_head_dir(config):
     except (OSError, ValueError):
         say("FIX", f"no {s}", "copy harness/templates/head_settings.json there (see README)")
         return
-    if mode in (None, "bypassPermissions", "auto"):
-        say("FIX", f"main head permission mode is {mode or 'not set'}",
-            'set "defaultMode": "default" in permissions so risky tools ask you first')
+    if mode is None:
+        say("FIX", "main head permission mode is not set",
+            'set "defaultMode" in permissions: "auto" (the template) or "default" to be asked first')
     else:
         say("OK", f"main head permission mode: {mode}")
 

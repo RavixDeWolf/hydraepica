@@ -18,7 +18,7 @@ still needed hand fixes to run. (commit 6eca513)
   BotFather doesn't show that setting.
 - **A clearer message outside a topic.** It now tells you to send your message in a topic, instead of saying
   "no model reachable".
-- **Heads ask before risky tools by default.** The head template now sets the permission mode explicitly.
+- **Permission mode set explicitly.** Heads run in auto mode; set `"defaultMode": "default"` to be asked first.
 - **Fuller setup steps.** The README covers Claude Code's first-run screens, creating the systemd folder,
   lingering and using a non-admin account.
 
