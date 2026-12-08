@@ -101,25 +101,51 @@ def list_messages(s, folder="INBOX", n=30, connect=imap_connect):
         typ, data = m.uid("search", None, "ALL")
         _ok(typ, "the search")
         uids = (data[0] or b"").split()[-n:][::-1]
-        out = []
-        if uids:
-            typ, data = m.uid("fetch", b",".join(uids),
-                              "(UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
-            _ok(typ, "fetching headers")
-            for part in data:
-                if not isinstance(part, tuple):
-                    continue
-                meta = part[0].decode(errors="replace")
-                uid = re.search(r"UID (\d+)", meta)
-                h = email.message_from_bytes(part[1], policy=email.policy.default)
-                out.append({"uid": uid.group(1) if uid else "", "from": _hdr(h.get("From")),
-                            "subject": _hdr(h.get("Subject")) or "(no subject)", "date": _hdr(h.get("Date")),
-                            "seen": "\\Seen" in meta})
-            order = {u.decode(): i for i, u in enumerate(uids)}
-            out.sort(key=lambda r: order.get(r["uid"], 1e9))
-        return out
+        return _headers(m, uids)
     finally:
         _close(m)
+
+
+def search_messages(s, query, folder="INBOX", n=20, connect=imap_connect):
+    """Messages whose headers or text contain `query`, newest first (IMAP TEXT search, done by the server)."""
+    n = max(1, min(int(n), LIST_MAX))
+    q = " ".join(str(query).split())[:200]
+    if not q:
+        raise MailError(400, "search needs words to look for")
+    m = connect(s)
+    try:
+        _ok(m.select(_folder(folder), readonly=True)[0], "opening the folder")
+        if q.isascii():
+            typ, data = m.uid("search", None, "TEXT", '"' + q.replace("\\", "\\\\").replace('"', '\\"') + '"')
+        else:
+            m.literal = q.encode("utf-8")
+            typ, data = m.uid("search", "CHARSET", "UTF-8", "TEXT")
+        _ok(typ, "the search")
+        uids = (data[0] or b"").split()[-n:][::-1]
+        return _headers(m, uids)
+    finally:
+        _close(m)
+
+
+def _headers(m, uids):
+    """From / Subject / Date for these UIDs, in the order given."""
+    out = []
+    if not uids:
+        return out
+    typ, data = m.uid("fetch", b",".join(uids), "(UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+    _ok(typ, "fetching headers")
+    for part in data:
+        if not isinstance(part, tuple):
+            continue
+        meta = part[0].decode(errors="replace")
+        uid = re.search(r"UID (\d+)", meta)
+        h = email.message_from_bytes(part[1], policy=email.policy.default)
+        out.append({"uid": uid.group(1) if uid else "", "from": _hdr(h.get("From")),
+                    "subject": _hdr(h.get("Subject")) or "(no subject)", "date": _hdr(h.get("Date")),
+                    "seen": "\\Seen" in meta})
+    order = {u.decode(): i for i, u in enumerate(uids)}
+    out.sort(key=lambda r: order.get(r["uid"], 1e9))
+    return out
 
 
 def text_of(msg):

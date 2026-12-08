@@ -69,7 +69,7 @@ the terminal. The screen is read only for login and trust prompts.
 | `harness/skills/` | Skills each head gets (linked in by `new_lane.py`): stage, telegram, handoff, self-edit, ship-a-gate, smaller-models. |
 | `harness/render/` | Diagrams, pages and markdown to PNG; voice notes; video contact sheets. |
 | `harness/llm.py` | Quick replies outside any head: local OpenAI-compatible endpoint first, hosted router as fallback. |
-| `hub/` | Example MCP server: `tickets`, `exec`, `senses`, with a per-head audit log. |
+| `hub/` | Example MCP server: `tickets`, `exec`, `senses` and `mail` (off until set up), with a per-head audit log. |
 | `safety/headsafe.py` | Self-edit snapshot, liveness probe, finalize-or-revert. |
 | `safety/ship_check.py` | The release gate for anything that catches, surfaces or gates. |
 | `deploy/` | systemd user units and an MCP config template. |
@@ -141,13 +141,15 @@ bot's Mini App URL; keep `/api/push*` reachable from the host only.
 
 - **[Give your agent an identity](docs/identity.md)**: a name, a voice and your own rules, with a full example in
   [`examples/identity-example.md`](examples/identity-example.md). You can ask your agent to do it for you.
+- **[Integrations](docs/integrations.md)**: web search, a real browser, Gmail / Calendar / Drive through Claude
+  connectors, and your own mail server. Heads can read, search and draft mail; only your tap on Send sends it.
 - **[Keeping up to date](docs/updating.md)**: `tools/update.py` pulls the new version, shows what changed, checks
   your setup and (with `--apply`) installs and restarts. Or ask your agent: "Update the harness."
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 710 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 721 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```

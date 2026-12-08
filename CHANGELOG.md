@@ -3,6 +3,16 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-08 (later)
+
+Integrations, also asked for by the beta tester. (commit SHA)
+
+- **Mail for heads, from your own server.** With `heads = true` under `[mail]`, heads can list, read, search and
+  draft mail over IMAP. They can never send by themselves: a draft arrives in your chat with Send and Discard
+  buttons, and only your tap sends it, once. A failed send says why and keeps the draft; drafts expire after a day.
+- **Integrations guide.** `docs/integrations.md` covers web search, a real browser, Gmail / Calendar / Drive through
+  Claude connectors, your own mail server, and adding any other MCP server.
+
 ## 2026-12-08
 
 Two guides asked for by the first beta tester. (commit aec8a0d)

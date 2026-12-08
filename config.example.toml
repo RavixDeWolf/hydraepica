@@ -102,7 +102,8 @@ key_env = "OPENROUTER_API_KEY"
 # password = "vault:MAIL_PASSWORD"   # vault.py set MAIL_PASSWORD, or the stage's Settings
 # from = "Me <me@example.com>"
 # trash = "Trash"                    # delete moves here when the server has it
-# users = [111111111]                # who sees the tab; default the owner only
+# users = [111111111]                # who sees the tab and may tap Send on a head's draft; default the owner only
+# heads = true                       # let heads read, search and draft mail (hub `mail` tool); they can never send
 
 # Optional: voice notes in the agent's voice (Piper TTS).
 # [voice]
