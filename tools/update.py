@@ -39,7 +39,7 @@ def sh(args, cwd=None, check=True):
 
 
 def say(state, what, fix=""):
-    print(f"{state:4} {what}" + (f"\n     -> {fix}" if fix else ""))
+    print(f"{state:4} {what}" + (f"\n     -> {fix}" if fix else ""), flush=True)
 
 
 def local_edits(repo=None):
@@ -71,12 +71,15 @@ def new_changelog_lines(old, new, repo=None):
 
 
 def unit_files(repo=None):
-    """deploy/ files as paths relative to deploy/ (units and drop-in folders)."""
+    """systemd files in deploy/, relative to it: *.service / *.timer and *.d drop-in folders (not templates)."""
     repo = repo or REPO
     base = os.path.join(repo, "deploy")
     out = []
     for root, _dirs, files in os.walk(base):
         for f in files:
+            in_dropin = os.path.relpath(root, base).endswith(".d")
+            if not (in_dropin or f.endswith((".service", ".timer"))):
+                continue
             out.append(os.path.relpath(os.path.join(root, f), base))
     return sorted(out)
 
@@ -141,7 +144,7 @@ def main(argv=None):
         say("OK", f"updated {old[:7]} -> {new[:7]}, {len(files)} file(s) changed")
         lines = new_changelog_lines(old, new)
         if lines:
-            print("\nWhat's new (CHANGELOG):\n" + "\n".join("  " + l for l in lines) + "\n")
+            print("\nWhat's new (CHANGELOG):\n" + "\n".join("  " + l for l in lines) + "\n", flush=True)
 
     if "requirements.txt" in files:
         pip = os.path.join(REPO, ".venv", "bin", "pip")
@@ -169,7 +172,7 @@ def main(argv=None):
             "your heads keep their own CLAUDE.md and settings; compare with `git diff "
             f"{old[:7]} {new[:7]} -- harness/templates` and copy over what you want")
 
-    print()
+    print(flush=True)
     pf = subprocess.run([sys.executable, os.path.join(REPO, "tools", "preflight.py")], cwd=REPO)
     need = need or pf.returncode != 0
     print()

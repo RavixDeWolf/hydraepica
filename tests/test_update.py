@@ -29,6 +29,7 @@ def _repos():
     _write(os.path.join(up, "CHANGELOG.md"), "# Changelog\n\n- first\n")
     _write(os.path.join(up, "deploy", "a.service"), "v1\n")
     _write(os.path.join(up, "deploy", "a@main.service.d", "state.conf"), "s1\n")
+    _write(os.path.join(up, "deploy", "tools.json.template"), "not a unit\n")
     _git(up, "add", "-A")
     _git(up, "commit", "-qm", "one")
     clone = os.path.join(d, "clone")
