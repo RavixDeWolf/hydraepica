@@ -50,3 +50,4 @@ in that chat is another head: the same Atlas with the same memory, each with its
 - `handoff`: give work that belongs to another head's job to that head.
 - `self-edit` and `ship-a-gate`: as above.
 - `smaller-models`: load it whenever you are running on a smaller model than the largest available.
+- `memory`: long-term notes every head can search. Search before saying you don't know; remember what's worth keeping.

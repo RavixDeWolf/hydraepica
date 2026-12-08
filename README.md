@@ -66,10 +66,10 @@ the terminal. The screen is read only for login and trust prompts.
 | `harness/jrelay.py` | `/j` to any product bot reaches that product's own head; the answer comes back in that chat. |
 | `harness/tg/` | Telegram as a tool for the heads (context, search, forward, pin, buttons, progress), and `handoff.py` (a timer can wake its own head with `--from <name>`). |
 | `harness/stage/` | The Mini App stage: cards, images, video, sandboxed HTML, galleries, live camera + push-to-talk, casting. Highlight text on a page to comment; Send hands the notes to the head that made it. |
-| `harness/skills/` | Skills each head gets (linked in by `new_lane.py`): stage, telegram, handoff, self-edit, ship-a-gate, smaller-models. |
+| `harness/skills/` | Skills each head gets (linked in by `new_lane.py`): stage, telegram, handoff, self-edit, ship-a-gate, smaller-models, memory. |
 | `harness/render/` | Diagrams, pages and markdown to PNG; voice notes; video contact sheets. |
 | `harness/llm.py` | Quick replies outside any head: local OpenAI-compatible endpoint first, hosted router as fallback. |
-| `hub/` | Example MCP server: `tickets`, `exec`, `senses` and `mail` (off until set up), with a per-head audit log. |
+| `hub/` | Example MCP server: `tickets`, `exec`, `senses`, `memory` and `mail` (off until set up), with a per-head audit log. |
 | `safety/headsafe.py` | Self-edit snapshot, liveness probe, finalize-or-revert. |
 | `safety/ship_check.py` | The release gate for anything that catches, surfaces or gates. |
 | `deploy/` | systemd user units and an MCP config template. |
@@ -143,13 +143,15 @@ bot's Mini App URL; keep `/api/push*` reachable from the host only.
   [`examples/identity-example.md`](examples/identity-example.md). You can ask your agent to do it for you.
 - **[Integrations](docs/integrations.md)**: web search, a real browser, Gmail / Calendar / Drive through Claude
   connectors, and your own mail server. Heads can read, search and draft mail; only your tap on Send sends it.
+- **[Long-term memory](docs/memory.md)**: notes every head can search. Keyword search works with no setup; add a
+  small embeddings model (Ollama on a CPU is enough) and it finds notes by meaning too.
 - **[Keeping up to date](docs/updating.md)**: `tools/update.py` pulls the new version, shows what changed, checks
   your setup and (with `--apply`) installs and restarts. Or ask your agent: "Update the harness."
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 721 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 727 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```
