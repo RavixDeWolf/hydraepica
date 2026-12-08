@@ -33,7 +33,7 @@ PRIVATE = "|".join(r"\b" + w[::-1] + r"\b" for w in ("var", "moclaialt", "tluav"
 
 class WellFormed(unittest.TestCase):
     def test_the_five_are_there(self):
-        self.assertEqual(set(skills()), {"stage", "telegram", "handoff", "self-edit", "ship-a-gate", "smaller-models", "memory"})
+        self.assertEqual(set(skills()), {"stage", "telegram", "handoff", "self-edit", "ship-a-gate", "smaller-models", "memory", "web-research", "write-a-skill"})
 
     def test_frontmatter_name_matches_folder_and_has_a_description(self):
         for name, text in skills().items():
@@ -52,6 +52,11 @@ class CommandsExist(unittest.TestCase):
         for name, text in skills().items():
             for rel in re.findall(r"~/harness/(\S+?\.py)", text):
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), f"{name}: {rel}")
+
+    def test_link_command_in_write_a_skill_works(self):
+        # the one-liner it teaches must name a real function with that signature
+        self.assertIn("new_lane.link_skills(sys.argv[1])", skills()["write-a-skill"])
+        self.assertRegex(src("harness/new_lane.py"), r"def link_skills\(")
 
     def test_tg_actions_are_real(self):
         tg = src("harness/tg/tg.py")
@@ -97,7 +102,7 @@ class Linking(unittest.TestCase):
             own = os.path.join(d, ".claude", "skills", "stage")
             os.makedirs(own)
             done = new_lane.link_skills(d, SKILLS)
-            self.assertEqual(set(done), {"telegram", "handoff", "self-edit", "ship-a-gate", "smaller-models", "memory"})
+            self.assertEqual(set(done), {"telegram", "handoff", "self-edit", "ship-a-gate", "smaller-models", "memory", "web-research", "write-a-skill"})
             self.assertFalse(os.path.islink(own))          # a head's own override is left alone
             for n in done:
                 self.assertTrue(os.path.isfile(os.path.join(d, ".claude", "skills", n, "SKILL.md")))

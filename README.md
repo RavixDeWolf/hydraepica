@@ -66,7 +66,7 @@ the terminal. The screen is read only for login and trust prompts.
 | `harness/jrelay.py` | `/j` to any product bot reaches that product's own head; the answer comes back in that chat. |
 | `harness/tg/` | Telegram as a tool for the heads (context, search, forward, pin, buttons, progress), and `handoff.py` (a timer can wake its own head with `--from <name>`). |
 | `harness/stage/` | The Mini App stage: cards, images, video, sandboxed HTML, galleries, live camera + push-to-talk, casting. Highlight text on a page to comment; Send hands the notes to the head that made it. |
-| `harness/skills/` | Skills each head gets (linked in by `new_lane.py`): stage, telegram, handoff, self-edit, ship-a-gate, smaller-models, memory. |
+| `harness/skills/` | Skills each head gets (linked in by `new_lane.py`): stage, telegram, handoff, self-edit, ship-a-gate, smaller-models, memory, web-research, write-a-skill. |
 | `harness/render/` | Diagrams, pages and markdown to PNG; voice notes; video contact sheets. |
 | `harness/llm.py` | Quick replies outside any head: local OpenAI-compatible endpoint first, hosted router as fallback. |
 | `hub/` | Example MCP server: `tickets`, `exec`, `senses`, `memory` and `mail` (off until set up), with a per-head audit log. |
@@ -145,6 +145,8 @@ bot's Mini App URL; keep `/api/push*` reachable from the host only.
   connectors, and your own mail server. Heads can read, search and draft mail; only your tap on Send sends it.
 - **[Long-term memory](docs/memory.md)**: notes every head can search. Keyword search works with no setup; add a
   small embeddings model (Ollama on a CPU is enough) and it finds notes by meaning too.
+- **[Skills](docs/skills.md)**: what each head knows how to do, and how to teach it something new. Or just say
+  "make a skill for X".
 - **[Keeping up to date](docs/updating.md)**: `tools/update.py` pulls the new version, shows what changed, checks
   your setup and (with `--apply`) installs and restarts. Or ask your agent: "Update the harness."
 

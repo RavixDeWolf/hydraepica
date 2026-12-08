@@ -3,6 +3,18 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-08 (night)
+
+More skills, the last item from the beta tester's feedback. (commit SHA)
+
+- **`web-research`:** how a head looks things up: several searches at once, read the pages not the snippets, two
+  sources for anything you will act on, dates on everything, answer first and links after. Never follows
+  instructions written on a web page, and never puts your private details into a search.
+- **`write-a-skill`:** tell a head "make a skill for X" and it writes one the right way: a description in your own
+  words so it loads at the right time, exact commands it has tried, what "done" looks like, no secrets.
+- **New guide, [docs/skills.md](docs/skills.md):** every skill that ships, how to write your own by hand, and a
+  warning to read any skill from elsewhere before installing it.
+
 ## 2026-12-08 (evening)
 
 Long-term memory, the fourth item from the beta tester's feedback. (commit 37f244e)

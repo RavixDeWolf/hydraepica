@@ -58,6 +58,7 @@ the web version from this file.
 
 - **Mail tab** (2026-11-15): your own mailbox over IMAP/SMTP, plain text only, confirms before sending or deleting.
 - **Long-term memory** (2026-12-08): notes every head can search; keywords with no setup, meaning with a small embeddings model (docs/memory.md).
+- **More skills** (2026-12-08): `web-research` (two sources, dates, answer first) and `write-a-skill` ("make a skill for X"); guide in docs/skills.md.
 - **Mail for heads** (2026-12-08, off by default): heads read, search and draft mail from your own server; only your tap on Send sends it (docs/integrations.md).
 - **Fix hints** (2026-12-04, off until you add a lesson): when a command fails like one you've seen before, the head is shown the fix you recorded.
 - **Re-check** (2026-11-15, off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn.

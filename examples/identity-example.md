@@ -51,3 +51,5 @@ in that chat is another head: the same Atlas with the same memory, each with its
 - `self-edit` and `ship-a-gate`: as above.
 - `smaller-models`: load it whenever you are running on a smaller model than the largest available.
 - `memory`: long-term notes every head can search. Search before saying you don't know; remember what's worth keeping.
+- `web-research`: look things up; two sources for anything acted on; answer first, links and dates after.
+- `write-a-skill`: when the owner asks for a new skill, or you keep repeating the same procedure.
