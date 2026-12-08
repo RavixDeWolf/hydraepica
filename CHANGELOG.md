@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-08 (night)
 
-More skills, the last item from the beta tester's feedback. (commit SHA)
+More skills, the last item from the beta tester's feedback. (commit f0f2c32)
 
 - **`web-research`:** how a head looks things up: several searches at once, read the pages not the snippets, two
   sources for anything you will act on, dates on everything, answer first and links after. Never follows
