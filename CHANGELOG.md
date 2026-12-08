@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-08 (late)
 
-Privacy cleanup. (commit SHA)
+Privacy cleanup. (commit dd9f16f)
 
 - **Old code comments no longer name the owner or carry the lab's internal ticket numbers.** They were copied in
   with early features; they now say "the owner". Nothing a head does changed, apart from one label: a message
