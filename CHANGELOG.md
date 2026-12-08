@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-08
 
-Two guides asked for by the first beta tester. (commit SHA)
+Two guides asked for by the first beta tester. (commit aec8a0d)
 
 - **Give your agent an identity.** `docs/identity.md` explains what goes in the main head's `CLAUDE.md` (a name, a
   voice, your rules, about you, about your machines) and gives a message you can send so the agent writes it for
