@@ -126,6 +126,14 @@ def _cb_head(cq, data):
 CB_HANDLERS["hd:"] = _cb_head
 
 
+def _cb_mail(cq, data):
+    import mail_outbox
+    mail_outbox.on_button(cq, data, api)
+
+
+CB_HANDLERS["ml:"] = _cb_mail   # Send / Discard on mail a head drafted (only a person can send it)
+
+
 def handle_callback(u):
     cq = u["callback_query"]
     data, uid = cq.get("data", ""), (cq.get("from") or {}).get("id")

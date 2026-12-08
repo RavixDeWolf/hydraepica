@@ -172,8 +172,9 @@ class Hub(unittest.TestCase):
         import asyncio
         import hub
         names = [t.name for t in asyncio.run(hub.hub.list_tools())]
-        self.assertEqual(sorted(names), ["exec", "senses", "tickets"])
+        self.assertEqual(sorted(names), ["exec", "mail", "senses", "tickets"])
         self.assertIn("refused", hub.exec("local", "rm -rf /", confirm=True))
+        self.assertIn("not set up", hub.mail("list")["error"])           # off until [mail] is configured
 
 
 if __name__ == "__main__":

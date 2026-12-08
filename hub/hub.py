@@ -17,10 +17,11 @@ from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.types import ToolAnnotations  # noqa: E402
 
 import exec_tool  # noqa: E402
+import mail_tool  # noqa: E402
 import senses as senses_mod  # noqa: E402
 import tickets as tickets_mod  # noqa: E402
 
-hub = MCPServer(name="hub", instructions="Shared status (tickets), remote commands (exec) and cameras (senses) "
+hub = MCPServer(name="hub", instructions="Shared status (tickets), remote commands (exec), cameras (senses) and mail "
                 "for the harness heads. Every call is audited to the calling head.")
 
 
@@ -65,6 +66,26 @@ def senses(action: str, camera: str = "", lines: int = 20) -> dict:
             return senses_mod.room(lines)
         return {"error": "action must be cameras | look | room"}
     except senses_mod.SenseError as e:
+        return {"error": str(e)}
+
+
+@hub.tool(description="Your own mailbox (IMAP/SMTP), if the owner turned it on. action: list | read (uid) | "
+          "search (query) | draft (to, subject, body, cc, in_reply_to). draft does NOT send: the owner gets Send / "
+          "Discard buttons in Telegram and only their tap sends it.",
+          annotations=ToolAnnotations(openWorldHint=True))
+def mail(action: str, folder: str = "INBOX", uid: str = "", query: str = "", n: int = 20, to: str = "",
+         subject: str = "", body: str = "", cc: str = "", in_reply_to: str = "") -> dict:
+    try:
+        if action == "list":
+            return {"messages": mail_tool.list_(folder, n)}
+        if action == "read":
+            return mail_tool.read(uid, folder)
+        if action == "search":
+            return {"messages": mail_tool.search(query, folder, n)}
+        if action == "draft":
+            return mail_tool.draft(to, subject, body, cc, in_reply_to)
+        return {"error": "action must be list | read | search | draft"}
+    except mail_tool.MailToolError as e:
         return {"error": str(e)}
 
 
