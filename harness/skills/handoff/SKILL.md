@@ -8,7 +8,7 @@ description: Hand a task to another head (another Telegram topic's agent) when t
 Each head owns one job. When a request belongs to another head's job, hand it over instead of doing it yourself.
 
 ```bash
-python3 ~/harness/harness/tg/handoff.py --to <lane> "What to do, with every detail it needs. Report on TIK-1234."
+python3 ~/harness/harness/tg/handoff.py --to <lane> "What to do, with every detail it needs. Report on ticket 1234."
 ```
 
 - `<lane>` is `main` or any lane in `lanes.json`. A new topic's head is reachable as soon as it exists.

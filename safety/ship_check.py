@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ship_check.py - mechanical pre-ship checks for anything that CATCHES, SURFACES or GATES.
 
-WHY THIS EXISTS (2026-10-02, TIK-0604 AIR pager). I shipped a pager whose first live test sent
+WHY THIS EXISTS (2026-10-02, AIR pager). I shipped a pager whose first live test sent
 nothing, whose first regression test could not see its own bug, whose tests wrote into live
 state, and whose running process still held the old code. Every one of those already had a
 written memory. Memories are advisory and I did not consult them while building; a script that
@@ -109,7 +109,7 @@ def run_mutants(target, mutants, test_cmd, cwd=None, timeout=240, env=None, neve
 
     REFUSED: the mutant's anchor contains a `never_mutate` substring, i.e. it deletes the TEST SEAL
     (the env-driven switch that keeps a suite away from the real world). With the seal gone the
-    suite can ACT: on 2026-10-02 one such hand-run mutant sent ~20 real Telegram pages to Rav.
+    suite can ACT: on 2026-10-02 one such hand-run mutant sent ~20 real Telegram pages to the owner.
     Prove the seal with a TEST (assert the sender IS the sink), never by deleting it.
     Belt and braces: every suite run here gets SHIP_CHECK_MUTATING=1, and a watcher's real
     side-effect function must refuse to run while that is set."""
@@ -228,7 +228,7 @@ def run_as_hub(code, cwd, drop_path_substrings=(), env=None, timeout=60, ssh=Non
     return r.returncode, r.stdout, r.stderr
 
 
-# ---------------------------------------------------------------- remote nodes (TIK-1184)
+# ---------------------------------------------------------------- remote nodes
 # "Works from the production cwd" is not "works in production" when production is ANOTHER MACHINE
 # (the ticket system passed here on FastAPI 0.129 and crash-looped on another node's 0.141). A manifest entry may name
 # `"ssh": "build-box"` (+ optional `"python"`, the node's venv interpreter): the check then runs on that host.

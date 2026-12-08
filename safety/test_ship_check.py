@@ -9,7 +9,7 @@ import ship_check as S
 
 TMP = Path(tempfile.mkdtemp(prefix="shipcheck_t_"))
 import atexit, shutil
-def _cleanup_tmp():   # TIK-0702 family: shipcheck_t_ dirs piled up in /tmp. Keep the fixtures only when a test FAILED (to debug), and say so.
+def _cleanup_tmp():   # shipcheck_t_ dirs piled up in /tmp. Keep the fixtures only when a test FAILED (to debug), and say so.
     if FAILED: print(f"[test_ship_check] {len(FAILED)} failure(s): fixtures kept at {TMP}", file=sys.stderr)
     else: shutil.rmtree(TMP, ignore_errors=True)
 atexit.register(_cleanup_tmp)
@@ -210,7 +210,7 @@ check("an undated proof cannot be tied to a build, so it fails", (not r["ok"]) a
 check("a missing pattern fails", not S.live_proof(LP1, "NEVER APPEARS", [CODE])["ok"])
 check("a missing proof file fails", not S.live_proof(str(TMP / "nope.log"), "x")["ok"])
 
-# --- 6b DST: everything in UTC/epoch (TIK-1309). TZ=America/Chicago, instants fixed inside the repeated hour
+# --- 6b DST: everything in UTC/epoch. TZ=America/Chicago, instants fixed inside the repeated hour
 # (2026-11-01 01:00-02:00, once CDT then once CST) and the skipped hour (2026-03-08 02:00-03:00).
 import calendar as _cal
 _TZ0 = os.environ.get("TZ")
@@ -348,7 +348,7 @@ r = subprocess.run([PY, os.path.join(HERE, "ship_check.py"), w("leak.json", json
 check("CLI: a suite that writes live state exits 1 and names the file", r.returncode == 1 and "state.json" in r.stdout)
 check("CLI: the target is intact after all CLI runs", Path(THING).read_bytes() == ORIG)
 
-# --- 6 remote nodes (TIK-1184): a fake `ssh` on PATH runs the command locally and logs the host
+# --- 6 remote nodes: a fake `ssh` on PATH runs the command locally and logs the host
 SHIMDIR = TMP / "shim"
 SHIMDIR.mkdir()
 SSHLOG = TMP / "ssh.log"

@@ -21,7 +21,7 @@
   .item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px; }
   .item h3 { margin:0 0 6px; font-size:15px; } .item .body { white-space:pre-wrap; }
   .item img, .item video { width:100%; border-radius:8px; display:block; }
-  /* Rav 2026-10-26: a page on the stage filled only ~half the screen and scrolled inside its own box.
+  /* The owner 2026-10-26: a page on the stage filled only ~half the screen and scrolled inside its own box.
      Size it to the visible viewport minus the stage bar, the nav and the timestamp. */
   .item.html-item { padding:6px; }
   .jc-bar { display:flex; align-items:center; gap:8px; justify-content:space-between; padding:6px 2px 0; }
@@ -65,7 +65,7 @@
   #err { display:none; color:#ff8a8a; margin-bottom:12px; }
   .btn:disabled { opacity:.35; cursor:default; }
   .cam-box { padding:0; overflow:hidden; }
-  /* Rav 18:26: a tall portrait camera pushed Hold to talk off screen. Cap it so the button always fits above the nav. */
+  /* The owner 18:26: a tall portrait camera pushed Hold to talk off screen. Cap it so the button always fits above the nav. */
   .cam-box video { width:100%; display:block; background:#000; height:calc(var(--tg-viewport-stable-height, 100vh) - 420px);
                    min-height:180px; max-height:60vh; object-fit:cover; }
   .cam-talk { width:100%; padding:22px; font-size:18px; margin-top:12px; user-select:none; -webkit-user-select:none; touch-action:none; }
@@ -78,7 +78,7 @@
   .cam-sw.on { background:#1f6f3f; border-color:#2ea35a; } .cam-sw.on span { left:22px; background:#3ddc6f; }
   .cam-sw:disabled { opacity:.35; cursor:default; }
   .cam-box { position:relative; }
-  /* TIK-1509: the Browser tab. A picture that could not be refreshed is dimmed AND said to be old - never shown as live. */
+  /* the Browser tab. A picture that could not be refreshed is dimmed AND said to be old - never shown as live. */
   #b-shot.stale { opacity:.35; filter:grayscale(1); }
   .b-open { display:flex; gap:8px; margin:8px 0; }
   .b-open input { flex:1; min-width:0; box-sizing:border-box; padding:12px; font-size:16px; background:var(--card); color:var(--text);
@@ -507,7 +507,7 @@ function showList() {
   rows.forEach(it => box.appendChild(rowFor(it, list)));
 }
 function draw() { mode === "live" ? showLive() : showList(); }
-// ---- Save my place (Rav 20:53): the tab + stage view, kept per person in Telegram CloudStorage (synced to all his
+// ---- Save my place (The owner 20:53): the tab + stage view, kept per person in Telegram CloudStorage (synced to all his
 // devices); localStorage only where the client has no CloudStorage. Toggle in Settings, on by default.
 const PLACE_KEY = "place", SAVE_KEY = "save_place";
 let savePlace = true, curView = "stage", restoring = true;   // nothing is saved until the saved place is read back
@@ -672,23 +672,23 @@ async function loadBrowser() {
     const b = await api("/api/browser");
     ttl.textContent = b.url ? `${b.title || ""} — ${b.url}` : (b.note || "");
     img.src = b.src || ""; img.classList.remove("stale");
-  } catch (e) {                                        // TIK-1509 slice 4: say it, dim the old picture, never pass it off as live
+  } catch (e) {                                        // say it, dim the old picture, never pass it off as live
     img.classList.add("stale");
     ttl.textContent = (/not answering/.test(e.message) ? AGENT + "'s browser is not answering" : "Browser unavailable") + " - the picture below is OLD (" + e.message + ")";
   } finally { bBusy = false; }
 }
-function browserLiveToggle(force) {                    // TIK-1509 slice 3: a fresh frame every 2 s while this tab is open and the app is visible
+function browserLiveToggle(force) {                    // a fresh frame every 2 s while this tab is open and the app is visible
   const want = force === undefined ? !bLive : !!force, sw = document.getElementById("b-live");
   if (want && !bLive) { loadBrowser(); bLive = setInterval(() => { if (!document.hidden) loadBrowser(); }, 2000); }
   if (!want && bLive) { clearInterval(bLive); bLive = null; }
   sw.classList.toggle("on", !!bLive); sw.setAttribute("aria-checked", String(!!bLive));
 }
 let bAdmin = null;
-async function browserShowOpen() {                     // the URL box is Rav's: the server refuses everyone else with 403 anyway
+async function browserShowOpen() {                     // the URL box is the owner's: the server refuses everyone else with 403 anyway
   try { if (bAdmin === null) bAdmin = !!(await api("/api/me")).settings_admin; } catch (e) { bAdmin = false; }
   document.getElementById("b-open").style.display = bAdmin ? "flex" : "none";
 }
-async function browserOpen() {                         // TIK-1509 slice 1
+async function browserOpen() {                         //
   const inp = document.getElementById("b-url"), go = document.getElementById("b-open-go"), ttl = document.getElementById("b-title");
   const url = inp.value.trim();
   if (!url) return;
@@ -813,7 +813,7 @@ function switchView(v) {
   if (v !== "cam") camStop();
   curView = v; rememberPlace();
 }
-// ---- Live (TIK-1025 step 2): a frame every 1.5 s to the host; hold to talk -> a turn for the main head ----
+// ---- Live: a frame every 1.5 s to the host; hold to talk -> a turn for the main head ----
 let cam = null, camTimer = null, camFacing = "environment", camRec = null, camChunks = [], camSent = 0, camBusy = false;
 let camAudio = null, camNext = 0, camHold = 0, camSpeaking = false;
 // load the the agent voice on the host now (Start, and each talk press), so the answer's first sound skips the ~1 s load
@@ -848,7 +848,7 @@ async function camSpeak(id) {
   } catch (e) { camSpeaking = false; camBar(""); camNote("Couldn't play the answer: " + e.message); }
 }
 function camNote(t) { document.getElementById("cam-note").textContent = t; }
-// Rav 20:45: Start/Stop is the SESSION (mic, speaker, hearing the agent). The pill toggle is only the camera: off = no
+// The owner 20:45: Start/Stop is the SESSION (mic, speaker, hearing the agent). The pill toggle is only the camera: off = no
 // frames sent (never black ones), the view goes dark with "Video feed paused"; talking and hearing the agent carry on.
 let camVideoOn = true, camBeatT = null;
 function camUi(on) {
@@ -895,7 +895,7 @@ function camStop() {
   camUi(false);
 }
 function camToggle() { cam ? camStop() : camStart(); }
-// Rav 2026-10-30: pick which head (thread) Live talks to; remembered on this phone, the main head by default
+// The owner 2026-10-30: pick which head (thread) Live talks to; remembered on this phone, the main head by default
 let camLane = "main";
 try { camLane = localStorage.getItem("liveLane") || "main"; } catch (e) {}
 function camLanePick(v) { camLane = v || "main"; try { localStorage.setItem("liveLane", camLane); } catch (e) {} }
@@ -953,7 +953,7 @@ function camTalkUp(e) {
   if (camRec && camRec.state !== "inactive") camRec.stop();
   document.getElementById("cam-talk").classList.remove("on");
 }
-// Rav 20:12: many holds per turn, each heard the moment it is released; "the agent's turn" ends the turn.
+// The owner 20:12: many holds per turn, each heard the moment it is released; "the agent's turn" ends the turn.
 let camSegs = [], camUploads = 0;
 function camSegsUi() {
   document.getElementById("cam-segs").innerHTML = camSegs.map(s =>

@@ -74,8 +74,8 @@ def _api(tok, method, **kw):
 
 
 def mirror_out(method, kw, r, db=None, now=time.time, bot_id=None):
-    """TIK-1416: the bot's OWN posts (cards, replies, status bubbles) land in chat_log next to the inbound rows, through
-    chat_ledger (the ONE writer for Telegram rows, TIK-1027): a send is a generic kind="post" row that a later
+    """the bot's OWN posts (cards, replies, status bubbles) land in chat_log next to the inbound rows, through
+    chat_ledger (the ONE writer for Telegram rows): a send is a generic kind="post" row that a later
     record_out for the same message enriches; an edit follows the screen (a card keeps its '-> Allowed' mark).
     Never raises: a ledger miss is logged, the post already went out."""
     try:

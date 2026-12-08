@@ -34,7 +34,7 @@ MUTANTS = [
  ("remote live proof ignores ssh", "            if lp.get(\"ssh\"):", "            if False:"),
  ("a suite dict is run without its node", "return [\"ssh\", *SSH_OPTS, s[\"ssh\"], inner]", "return [\"bash\", \"-c\", inner]"),
 
- # --- TIK-1309: UTC/epoch everywhere (DST repeated + skipped hour)
+ # --- UTC/epoch everywhere (DST repeated + skipped hour)
  ("process start ignores btime (a bare uptime offset)",
   'return btime + ticks / os.sysconf("SC_CLK_TCK")', 'return ticks / os.sysconf("SC_CLK_TCK")'),
  ("process start reads the wrong /proc stat field",

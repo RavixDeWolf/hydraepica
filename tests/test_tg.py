@@ -1,4 +1,4 @@
-"""Tests for tg.py (TIK-1027). No real Telegram, no live chat history. Run: python3 test_tg.py"""
+"""Tests for tg.py. No real Telegram, no live chat history. Run: python3 test_tg.py"""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
 import json
 import os
@@ -68,7 +68,7 @@ class Tool(unittest.TestCase):
     def test_media_needs_a_real_file_and_round_video_has_no_caption(self):
         rc, out = run("photo", "/nope.jpg")
         self.assertEqual(rc, 1)
-        self.assertIn("no such file", json.dumps(out))          # the DECLARED refusal, not whatever the next line happens to raise (TIK-1512)
+        self.assertIn("no such file", json.dumps(out))          # the DECLARED refusal, not whatever the next line happens to raise
         self.assertEqual(CALLS, [])                              # and nothing was sent
         p = os.path.join(TMP, "v.mp4")              # a real 1 s clip: tg.py refuses to send a file that does not probe
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=1:s=64x64", p], check=True)
@@ -107,7 +107,7 @@ class Tool(unittest.TestCase):
 
 
 class UploadActionTest(unittest.TestCase):
-    """Rav 2026-10-26: a lagging photo looked missing. Media sends show 'sending photo...' while uploading."""
+    """The owner 2026-10-26: a lagging photo looked missing. Media sends show 'sending photo...' while uploading."""
 
     def test_photo_send_shows_upload_photo_first(self):
         import time
@@ -131,7 +131,7 @@ class UploadActionTest(unittest.TestCase):
 
 
 class ProgressTest(unittest.TestCase):
-    """Rav 2026-10-26: one small progress message, edited in place, deleted when done, never wider than a phone."""
+    """The owner 2026-10-26: one small progress message, edited in place, deleted when done, never wider than a phone."""
 
     def setUp(self):
         import tempfile
@@ -239,7 +239,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(sorted(k for k in json.load(open(self.f)) if not k.startswith("_")), ["k%d" % i for i in range(6)])
 
     def test_pin_names_the_thread(self):
-        """a pin without message_thread_id is chat-wide and never shows in the thread (Rav saw no pin, 2026-10-27)"""
+        """a pin without message_thread_id is chat-wide and never shows in the thread (The owner saw no pin, 2026-10-27)"""
         calls = []
         def call(m, kw):
             calls.append((m, kw)); return {"ok": True, "result": {"message_id": 78}}

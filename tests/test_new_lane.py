@@ -1,4 +1,4 @@
-"""Tests for new_lane.py (TIK-1133). Everything under a temp NEW_LANE_HOME; tmux/systemctl/bridge are fakes."""
+"""Tests for new_lane.py. Everything under a temp NEW_LANE_HOME; tmux/systemctl/bridge are fakes."""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
 import importlib, json, os, sys, tempfile, unittest
 
@@ -27,7 +27,7 @@ def fresh():
 
 
 def _untmuxL(cmd):
-    """TIK-1310: every head has its own tmux server. Assert the -L head-<lane> pair is present, then hand the fakes the old shape."""
+    """every head has its own tmux server. Assert the -L head-<lane> pair is present, then hand the fakes the old shape."""
     if cmd[0] == "tmux":
         assert cmd[1] == "-L" and cmd[2].startswith("head-"), "tmux call without a private socket: %r" % (cmd,)
         return (cmd[0],) + tuple(cmd[3:])
@@ -188,7 +188,7 @@ class RenameTest(unittest.TestCase):
         self.assertFalse(nl.retitle("techsup", "x")["ok"])
 
     def test_retitle_when_file_already_has_the_title(self):
-        # Rav 2026-11-04: CLAUDE.md hand-corrected first, marker still old; the rename failed and undid itself
+        # The owner 2026-11-04: CLAUDE.md hand-corrected first, marker still old; the rename failed and undid itself
         nl, home, h, pd = self._lane()
         p = os.path.join(home, "heads", "new-chat", "CLAUDE.md")
         text = open(p).read().replace("New Chat", "Net")

@@ -1,7 +1,7 @@
-"""server.py - the agent Mini App: one stage per person that the agent renders into (TIK-1004).
+"""server.py - the agent Mini App: one stage per person that the agent renders into.
 
 Opened from the bot. Every /api request is either:
-  - a person: Telegram initData verified by shared/tg_webapp_auth (Rav, a family member, a family member only), or
+  - a person: Telegram initData verified by shared/tg_webapp_auth (only the people listed in the config), or
   - the agent pushing: header X-Push-Key = the local key in <state_dir path> (stage.py reads it).
 Serves only on a unix socket (the public door is added in a later phase); nothing listens on 0.0.0.0.
 
@@ -120,7 +120,7 @@ def _file(person):
 
 
 _lock = threading.RLock()                 # sync handlers run in a threadpool: every read-modify-write holds this
-ARCHIVE_DAYS = 90                         # Rav 2026-10-24: archived stages live 90 days, saved ones forever
+ARCHIVE_DAYS = 90                         # The owner 2026-10-24: archived stages live 90 days, saved ones forever
 HEAVY = ("body", "src", "html", "images")          # list views carry metadata only; the full item is fetched on open
 LISTS = ("history", "saved", "inbox", "archive")
 
@@ -137,7 +137,7 @@ def load(person):
     for k in LISTS:
         st.setdefault(k, [])
     st.setdefault("live", None)
-    # ONE STAGE, ONE IDENTITY (Rav 2026-10-24: "when a stage is made, and snapshotted in this way it should be the
+    # ONE STAGE, ONE IDENTITY (The owner 2026-10-24: "when a stage is made, and snapshotted in this way it should be the
     # same stage"). Early saves made a new id per save (origin "history:<id>"): fold those back onto the source id.
     seen, kept = set(), []
     for i in st["saved"]:
@@ -805,7 +805,7 @@ async def stage_report_api(request: Request):
 
 @app.post("/api/clear")
 def clear(request: Request):
-    """Blank the live stage. History, saved, inbox and archive are kept (Rav 2026-10-24)."""
+    """Blank the live stage. History, saved, inbox and archive are kept (The owner 2026-10-24)."""
     person, _ = person_for(request)
     with _lock:
         st = load(person)
@@ -853,7 +853,7 @@ def _browser_log(event, **kw):
 
 
 def _browser_503(what, e):
-    """A CDP call that fails or hangs is a 503 with the truth - never a frozen image shown as live (TIK-1509 slice 4)."""
+    """A CDP call that fails or hangs is a 503 with the truth - never a frozen image shown as live."""
     hang = (isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
             or "timed out" in str(e).lower())
     _browser_log("fail", what=what, hang=hang, error=f"{type(e).__name__}: {e}"[:200])
@@ -881,12 +881,12 @@ def _clean_browser_url(u):
 
 @app.post("/api/browser/open")
 async def browser_open(request: Request):
-    """Push a URL into a NEW tab of the agent's browser (TIK-1509 slice 1). Rav only; never navigates the tab the agent is using."""
+    """Push a URL into a NEW tab of the agent's browser. The owner only; never navigates the tab the agent is using."""
     import urllib.parse
     import urllib.request
     person, uid = person_for(request)
     if uid not in BROWSER_ADMINS:
-        raise HTTPException(403, "the browser is Rav's")
+        raise HTTPException(403, "the browser is the owner's")
     try:
         b = await request.json()
     except Exception:
@@ -1007,7 +1007,7 @@ LIVE_STATES = {"heard", "unheard", "answered"}
 
 @app.post("/api/push-live/{person}")     # under /api/push*: the host's socket only
 async def push_live(person: str, request: Request):
-    """The lane tells the open Live page where its clip is (Rav 18:35: no indicator after letting go)."""
+    """The lane tells the open Live page where its clip is (The owner 18:35: no indicator after letting go)."""
     if not is_pusher(request):
         raise HTTPException(401, "push key required")
     body = await request.json()
@@ -1088,7 +1088,7 @@ def live_end(request: Request):
 
 @app.get("/api/live/turn")
 def live_turn(request: Request):
-    """The open turn's clips: a reopened page shows them, still sendable (Rav 20:49)."""
+    """The open turn's clips: a reopened page shows them, still sendable (The owner 20:49)."""
     uid = _live_user(request)
     import live
     return {"segments": live.open_turn(uid)}

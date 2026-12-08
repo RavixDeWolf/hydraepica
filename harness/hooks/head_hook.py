@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""claude-head hook (TIK-0361): Claude Code runs this on each hook event (settings: deploy/settings.example.json).
+"""claude-head hook (ticket 361): Claude Code runs this on each hook event (settings: deploy/settings.example.json).
 
 Every event is appended to <state_dir>/events.jsonl, so the Telegram lane follows the head's OWN events
 (prompt in, tool calls, the final reply text) instead of scraping the terminal.
 
 PermissionRequest is the one event that answers: while a Telegram turn is running (remote.json, written by
-head_lane), the request is parked as perm/<id>.req, the lane shows Rav Allow / Deny buttons, and this hook waits
+head_lane), the request is parked as perm/<id>.req, the lane shows the owner Allow / Deny buttons, and this hook waits
 for perm/<id>.ans and returns the decision. No remote turn, no answer in time, or any error -> prints nothing,
 so Claude Code shows its normal prompt in the terminal. Everything is logged.
 """
@@ -53,7 +53,7 @@ def remote_active(now=None):
 def decision(behavior, message=None):
     d = {"behavior": behavior}
     if behavior == "deny":
-        d["message"] = message or "Rav denied this from Telegram."
+        d["message"] = message or "the owner denied this from Telegram."
     return {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": d}}
 
 
@@ -75,11 +75,11 @@ def wait_answer(pid, sleep=time.sleep, now=time.time, wait_s=None):
 
 MIDTURN = os.path.join(D, "midturn.jsonl")
 MIDTURN_OFF = os.path.join(D, "midturn.off")
-MIDTURN_DONE = os.path.join(D, "midturn_done.jsonl")   # TIK-1421: keys the running turn received
+MIDTURN_DONE = os.path.join(D, "midturn_done.jsonl")   # keys the running turn received
 
 
 def midturn_note():
-    """Messages Rav sent while this turn runs (head_lane writes them) -> one context line, each told once. ''."""
+    """Messages the owner sent while this turn runs (head_lane writes them) -> one context line, each told once. ''."""
     try:
         off = int(open(MIDTURN_OFF).read().strip() or 0)
     except (OSError, ValueError):
@@ -107,7 +107,7 @@ def midturn_note():
         done = set()
     rows = [r for r in rows if not (r.get("k") and r["k"] in done)]
     keys = [r["k"] for r in rows if r.get("k")]
-    if keys:                                         # TIK-1421: written BEFORE the offset moves, so a crash re-delivers, never loses
+    if keys:                                         # written BEFORE the offset moves, so a crash re-delivers, never loses
         with open(MIDTURN_DONE, "a") as f:
             for k in keys:
                 f.write(json.dumps({"k": k, "ts": round(time.time(), 1)}) + "\n")
@@ -117,13 +117,13 @@ def midturn_note():
     also = [r["text"] for r in rows if not r.get("k")]
     out = []
     if now_:
-        out.append("[Rav, mid-turn] Rav sent this from Telegram while you are working. It is delivered to you NOW and will "
+        out.append("[Owner, mid-turn] The owner sent this from Telegram while you are working. It is delivered to you NOW and will "
                    "NOT come again as a new message, so treat it as part of this turn: " + " | ".join(f'"{t}"' for t in now_)
                    + ". If it changes what you are doing (stop, wrong target, never mind, extra context), act on it now. "
-                   "Rav sees ONLY your final reply (text you write between steps never reaches him) and this message only "
+                   "the owner sees ONLY your final reply (text you write between steps never reaches him) and this message only "
                    "gets a 👌, so your FINAL reply must answer it in its own line.")
     if also:
-        out.append("Rav sent this from Telegram while you are working (it is also queued as your next message): "
+        out.append("the owner sent this from Telegram while you are working (it is also queued as your next message): "
                    + " | ".join(f'"{t}"' for t in also) + ". If it changes what you are doing, act on it now.")
     return "\n".join(out)
 
@@ -133,7 +133,7 @@ SELF_REPORTING = ("bg.py", "progress_driver", "tg.py progress")      # these alr
 
 
 def watch_background(d, spawn=None):
-    """Rav 2026-10-27: every long job should show itself without anyone remembering. A Bash call that went to the
+    """The owner 2026-10-27: every long job should show itself without anyone remembering. A Bash call that went to the
     background (asked for, or moved there by its timeout) gets bg.py --watch on its output file: silent if it ends
     within 60 s, otherwise the right indicator + a pinned bar + one done/FAILED line. Returns the watcher argv or None."""
     import glob

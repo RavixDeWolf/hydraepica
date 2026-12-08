@@ -1,4 +1,4 @@
-"""Test temp guard (TIK-0702 (pattern), TIK-0707 (applied here)): every temp dir a remediator test run makes lands under ONE per-run root, and that root is removed
+"""Test temp guard (): every temp dir a remediator test run makes lands under ONE per-run root, and that root is removed
 when the run ends. Import this FIRST in every test file:  import _tmpguard  (it must run before any tempfile.mkdtemp()).
 
 - tempfile.tempdir and TMPDIR point at /tmp/remediator-tests/<pid>-<start>, so mkdtemp() here AND in child processes

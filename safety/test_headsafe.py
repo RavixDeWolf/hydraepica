@@ -1,5 +1,5 @@
-"""TIK-1005: headsafe snapshot / delayed restart / liveness / finalize / revert. Everything runs in temp dirs with a fake clock,
-fake systemctl and a fake head; the real head, its units and Rav's chat are never touched.   python3 tests/test_headsafe.py"""
+"""headsafe snapshot / delayed restart / liveness / finalize / revert. Everything runs in temp dirs with a fake clock,
+fake systemctl and a fake head; the real head, its units and the owner's chat are never touched.   python3 tests/test_headsafe.py"""
 import json, os, pathlib, shutil, socket, subprocess, sys, tempfile, threading, time, unittest
 
 HERE = pathlib.Path(os.environ.get("TOOL_MODULE_DIR", pathlib.Path(__file__).resolve().parent))

@@ -3,6 +3,15 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-08 (late)
+
+Privacy cleanup. (commit SHA)
+
+- **Old code comments no longer name the owner or carry the lab's internal ticket numbers.** They were copied in
+  with early features; they now say "the owner". Nothing a head does changed, apart from one label: a message
+  that arrives mid-turn is now marked `[Owner, mid-turn]`.
+- **The privacy scan now blocks both,** so they can't come back.
+
 ## 2026-12-08 (night)
 
 More skills, the last item from the beta tester's feedback. (commit f0f2c32)

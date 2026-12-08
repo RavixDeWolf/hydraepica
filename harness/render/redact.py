@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""redact.py - hide private content in a video by OVERWRITING it, default deny (TIK-1427).
+"""redact.py - hide private content in a video by OVERWRITING it, default deny.
 
 Real blur or pixelation of text is not safe (VIDEO_REDACTION_RESEARCH_2026-11-02.md), so source pixels never reach a
 masked area: every pixel is replaced by fake blurred bars unless a time window's keep-list names it.

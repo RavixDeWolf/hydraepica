@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""claude-head PTY bridge (TIK-0362): a Claude Code interactive REPL lives in a tmux session; this daemon is the typed-frame
+"""claude-head PTY bridge: a Claude Code interactive REPL lives in a tmux session; this daemon is the typed-frame
 front of it on a unix socket. tmux owns the PTY, so the REPL SURVIVES this daemon, its clients and a client disconnect; the
 daemon is stateless apart from an output offset and can be restarted without touching the session.
 
@@ -11,7 +11,7 @@ Protocol: newline-delimited JSON over a unix socket (mode 0600, dir 0700). One r
   {"t":"subscribe"}                    -> {"t":"ack"} then {"t":"output","lines":[...],"state":S} frames as the pane changes
   {"t":"ensure"}                       -> start the session if it is not running -> {"t":"ack"}
 STATES (parsed from the visible pane, see classify_pane): dead | login_required | setup_prompt | trust_prompt | permission_prompt | busy |
-idle | unknown. `login_required` is a HUMAN step (claude.ai OAuth on Rav's own plan): the bridge never types credentials.
+idle | unknown. `login_required` is a HUMAN step (claude.ai OAuth on the owner's own plan): the bridge never types credentials.
 NOT done here (needs the logged-in REPL): typed frames for tool calls/turn boundaries beyond the pane heuristics, and the
 Telegram "status" round trip acceptance test.
 """
@@ -120,7 +120,7 @@ def ensure():
         log("WAKE: asleep session started again (claude --continue)")
     _mark(); _act["screen"] = None
     os.makedirs(CWD, exist_ok=True)
-    # TIK-1082: a second head (HEAD_LANE=techsup) passes its lane and state dir into the REPL, so its hooks and
+    # a second head (HEAD_LANE=techsup) passes its lane and state dir into the REPL, so its hooks and
     # tg.py write to ITS folder and thread; tmux would otherwise hand it the tmux server's environment.
     env = [a for k, v in lane_env(os.environ).items() for a in ("-e", f"{k}={v}")]
     rc, out, err = tmux("new-session", "-d", "-s", SESSION, *env, "-x", "200", "-y", "50", "-c", CWD, CMD)
@@ -172,7 +172,7 @@ def capture(lines=60, ansi=False):
 _LOGIN = re.compile(r"(please run /login|invalid api key|not logged in|log in to continue|select login method|paste code here|open this url|oauth)", re.I)
 _SETUP = re.compile(r"(choose the text style|syntax theme|light mode|dark mode|let's get started|select a theme)", re.I)
 _TRUST = re.compile(r"(do you trust the files in this folder|trust this folder|yes, proceed|trust the files)", re.I)
-# TIK-1416 (2026-11-01 19:01): the old pattern ran across the whole pane with re.S, so a REPLY that merely mentioned
+# (2026-11-01 19:01): the old pattern ran across the whole pane with re.S, so a REPLY that merely mentioned
 # "1. Yes / 2. ..." (techsup explaining the bug) and the echo of a typed answer ("❯ 1. Yes / 2. Public / 3. Yes short.")
 # both read as a live box, the state stuck on permission_prompt while idle, and the card was re-posted every check.
 # A real box is line-shaped: a question line on its own, or "1. Yes" at a line start with "2." at the start of one of the
@@ -181,7 +181,7 @@ _PERM = re.compile(r"(^\s*[│|]?\s*(do you want to (proceed|make this edit|crea
                    r"|^\s*[│|]?\s*[❯>]?\s*1\.\s*yes\b[^\n]*\n(?:[^\n]*\n){0,4}?\s*[│|]?\s*[❯>]?\s*2\.\s)", re.I | re.M)
 # BUSY = something RUNNING right now: the footer's "esc to interrupt", or a spinner line still counting ("✶ Cooking… (1m 7s").
 # NOT a bare glyph or word: a finished turn leaves "✻ Worked for 2m" on screen and the reply text can say "thinking",
-# and that read as busy for 5 idle minutes on 2026-10-24 (TIK-0361) -- every wait-for-idle hung.
+# and that read as busy for 5 idle minutes on 2026-10-24 (ticket 361) -- every wait-for-idle hung.
 _BUSY = re.compile(r"(esc to interrupt|^\s*[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏✻✶✳✢·*]\s*\w+…\s*\(\d)", re.I | re.M)
 _IDLE = re.compile(r"(^\s*[>│❯]\s*$|^\s*[>❯]\s|\? for shortcuts|bypass permissions|accept edits|auto mode on|shift\+tab to cycle)", re.M)
 
@@ -320,7 +320,7 @@ def send_text(text):
         return False, "empty text"
     if len(text) > MAX_SEND:
         return False, "text longer than %d chars" % MAX_SEND
-    # 2026-10-27 01:19 (Rav's "?"): a first character of ? ! or # is a REPL key, not text. A bare "?" opened the
+    # 2026-10-27 01:19 (the owner's "?"): a first character of ? ! or # is a REPL key, not text. A bare "?" opened the
     # shortcuts panel and the message was never sent; "!" would start shell mode. A leading space types them as text
     # (reproduced in a throwaway session: " ?" reached the model). "/" is left alone: slash commands are on purpose.
     if text[:1] in "?!#":
@@ -340,10 +340,10 @@ _RULE = re.compile(r"^\s*─{10,}\s*$")
 _RULE_START = re.compile(r"^\s*─{10,}")          # a rule may end in a cut multibyte character at the pane edge
 
 
-# Claude Code's own hints shown INSIDE an empty input box. 2026-10-25 (TIK-1044): while a turn runs, a typed message
+# Claude Code's own hints shown INSIDE an empty input box. 2026-10-25: while a turn runs, a typed message
 # is QUEUED (shown above the box with "ctrl+x ctrl+s to send now") and the empty box reads "❯ Press up to edit queued
 # messages". That hint was read as unsent text: 4 false "Couldn't reach the main head" + the lane re-sent the message as
-# "refused", so Rav was told it failed and the head got it twice. Reproduced in a throwaway session; fixture in tests.
+# "refused", so the owner was told it failed and the head got it twice. Reproduced in a throwaway session; fixture in tests.
 _PLACEHOLDERS = (re.compile(r"^Press up to edit queued messages\s*$"), re.compile(r'^Try "[^"]*"\s*$'))
 
 
@@ -359,10 +359,10 @@ def _visible_text(line):
 
 def input_pending(lines):
     """True when the REPL's input box still holds text: the last "❯ ..." line framed by the box's rules.
-    2026-10-24 16:35 (TIK-1026): a multi-line prompt typed fast is taken as a PASTE ("[Pasted text #4 +8 lines]"),
+    2026-10-24 16:35: a multi-line prompt typed fast is taken as a PASTE ("[Pasted text #4 +8 lines]"),
     its Enters become newlines inside it, and the last Enter was eaten too -- the video's prompt sat unsent for
     6 minutes while the lane waited. No box on screen (another REPL, a menu) = not pending.
-    19:56 (TIK-1025): the box can hold SEVERAL lines (21 image chips wrapped to two) and its rules can end in a cut
+    19:56: the box can hold SEVERAL lines (21 image chips wrapped to two) and its rules can end in a cut
     character; the old one-line check saw no box and called a stuck prompt sent. Now: the text between the last two
     rule lines, however many lines that is."""
     rules = [i for i, l in enumerate(lines) if _RULE_START.match(_ANSI.sub("", l))]
@@ -385,7 +385,7 @@ def _confirm_submitted(tries=3, wait=0.8, cap=None, sleep=time.sleep, key=None):
         if not input_pending(screen):
             q = [l for l in screen if "to send now" in _ANSI.sub("", l)]
             if q:                                          # queued behind a running turn: that IS delivered
-                log("send: queued behind a running turn (TIK-1044), counted as sent; screen rows=%d" % len(screen))
+                log("send: queued behind a running turn, counted as sent; screen rows=%d" % len(screen))
             if n:
                 log("send: input was still in the box, Enter re-sent %d time(s), now submitted" % n)
             return True, "sent" if not n else "sent (Enter re-sent %dx)" % n

@@ -1,4 +1,4 @@
-// TIK-1509 slices 2/3 page logic, run against the REAL index.html functions with a stub DOM. node test_browser_page.js
+// page logic, run against the REAL index.html functions with a stub DOM. node test_browser_page.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "harness", "stage", "index.html"), "utf8");
 const grab = (name) => {                      // the source of one top-level function (or a block starting at `let`) by brace matching
@@ -61,15 +61,15 @@ process.on("exit", () => { if (!finished) { console.log("FAIL the test did not r
   check("V5 a hidden app does not poll", t.w.calls.length === 0);
   t.w.hidden = false; t.w.timers[t.w.timers.length - 1].f(); await new Promise(r => setImmediate(r));
   check("V6 a visible app does", t.w.calls.length === 1);
-  // leaving the Browser tab stops Live; entering it loads once and shows the URL box for Rav
+  // leaving the Browser tab stops Live; entering it loads once and shows the URL box for the owner
   t = world(); t.w.responses["/api/browser"] = { title: "", url: "u", src: "s" }; t.w.responses["/api/me"] = { settings_admin: true };
   t.run('switchView("browser")'); await new Promise(r => setImmediate(r)); t.run("browserLiveToggle(true)");
   t.run('switchView("stage")');
   check("W1 leaving the Browser tab turns Live off (no hidden polling in the background)", t.w.cleared.length === 1 && !t.el("b-live").classList.contains("on"));
   t.run('switchView("stage")'); check("W2 switching between other tabs does not touch the timer", t.w.cleared.length === 1);
-  // the URL box is Rav's
+  // the URL box is the owner's
   t = world(); t.w.responses["/api/me"] = { person: "rav", settings_admin: true };
-  await t.run("browserShowOpen()"); check("O1 Rav sees the URL box", t.el("b-open").style.display === "flex");
+  await t.run("browserShowOpen()"); check("O1 the owner sees the URL box", t.el("b-open").style.display === "flex");
   t = world(); t.w.responses["/api/me"] = { person: "jo", settings_admin: false };
   await t.run("browserShowOpen()"); check("O2 anyone else does not", t.el("b-open").style.display === "none");
   t = world(); t.w.responses["/api/me"] = new Error("401");

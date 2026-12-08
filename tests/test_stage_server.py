@@ -1,6 +1,6 @@
-"""Tests for the agent Mini App server (TIK-1004). Run: python3 test_server.py"""
+"""Tests for the agent Mini App server. Run: python3 test_server.py"""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
-import _tmpguard  # noqa: F401  TIK-0707: all temp dirs of this suite land under ONE per-run root removed at exit (must stay the first import)
+import _tmpguard  # noqa: F401  all temp dirs of this suite land under ONE per-run root removed at exit (must stay the first import)
 import json
 import os
 import sys
@@ -94,7 +94,7 @@ class Stage(unittest.TestCase):
         self.assertEqual(len(v["history"]), s.MAX_ITEMS)
         self.assertEqual(v["history"][0]["title"], str(s.MAX_ITEMS + 4))
         self.assertEqual(v["live"]["title"], str(s.MAX_ITEMS + 4))
-        # overflow is ARCHIVED, never dropped (Rav 2026-10-24)
+        # overflow is ARCHIVED, never dropped (The owner 2026-10-24)
         self.assertEqual([i["title"] for i in v["archive"]], ["4", "3", "2", "1", "0"])
 
     def test_gallery_rating_lands_on_that_picture_and_stays_in_range(self):
@@ -203,7 +203,7 @@ class Stage(unittest.TestCase):
         self.assertEqual(len(s.load("alex")["history"]), 1)
 
     def test_one_stage_one_identity(self):
-        """Rav 2026-10-24: saving twice made two stages. It is one stage."""
+        """The owner 2026-10-24: saving twice made two stages. It is one stage."""
         self.push("alex", {"kind": "card", "title": "p"})
         h = self.ids("alex", "history")[0]
         self.a(OWNER, where="history", id=h, action="save")
@@ -309,7 +309,7 @@ class Cli(unittest.TestCase):
 
 
 class Live(unittest.TestCase):
-    """TIK-1025 step 2: frames + push-to-talk, Rav only (the main head is his)."""
+    """frames + push-to-talk, the owner only (the main head is his)."""
     def setUp(self):
         import live
         self.live = live
@@ -319,7 +319,7 @@ class Live(unittest.TestCase):
     JPG = b"\xff\xd8\xff" + b"x" * 500
 
     def test_head_picker(self):
-        """Rav 2026-10-30: Live goes to the head he picks; never a stranger's lane, never a silent fall back to hb."""
+        """The owner 2026-10-30: Live goes to the head he picks; never a stranger's lane, never a silent fall back to hb."""
         L = self.live
         base = L.SPOOL.parent
         json.dump(["notes", "rg", "gone"], open(base / "lanes.json", "w"))
@@ -391,7 +391,7 @@ class Live(unittest.TestCase):
         self.assertEqual(list(self.live.SPOOL.glob("*.part")), [])
 
     def test_a_long_hold_covers_the_whole_hold(self):
-        """TIK-1025 house tour: a minute-long hold got only its last 4 frames."""
+        """a minute-long hold got only its last 4 frames."""
         now = 10_000.0
         for i in range(60):                                     # 90 s of frames, one every 1.5 s
             self.live.save_frame(self.JPG, now=now - 90 + i * 1.5)
@@ -429,7 +429,7 @@ class Live(unittest.TestCase):
         self.assertIsNone(self.live.contact_sheet([], "/tmp/x.jpg", log=logs.append))
 
     def test_many_holds_one_turn_heard_as_they_come(self):
-        """Rav 20:12: hold to talk several times, each heard at once; the agent's turn sends it all."""
+        """The owner 20:12: hold to talk several times, each heard at once; the agent's turn sends it all."""
         L = self.live
         L._segs.clear()
         heard = iter(["here's the kitchen", "and this is the dojo"])
@@ -500,7 +500,7 @@ class Live(unittest.TestCase):
         L._segs.clear()
 
     def test_waiting_clips_survive_a_restart(self):
-        """A deploy restarts the Mini App: Rav's unsent clips must still be there, a half-heard one heard again."""
+        """A deploy restarts the Mini App: the owner's unsent clips must still be there, a half-heard one heard again."""
         L = self.live
         L._segs.clear(); L._loaded["dir"] = None
         L.add_segment(OWNER, b"a" * 5000, "audio/webm", 2, stt=lambda p: "first", run=lambda f: f())
@@ -562,7 +562,7 @@ class Live(unittest.TestCase):
         return r["id"]
 
     def test_paused_camera_still_hears_the_agent(self):
-        """20:45: Rav paused the camera to keep talking; the answer must still come out of the phone."""
+        """20:45: The owner paused the camera to keep talking; the answer must still come out of the phone."""
         L = self.live
         L.beat(now=1000)
         self.assertTrue(L.session_on(now=1005))                       # no frames at all, session still on
@@ -649,7 +649,7 @@ class Live(unittest.TestCase):
 
 
 class BrowserDoor(unittest.TestCase):
-    """TIK-1509 slices 1+4: push a URL into a NEW tab (Rav only, http/https only) and honest 503s. CDP is faked."""
+    """slices 1+4: push a URL into a NEW tab (The owner only, http/https only) and honest 503s. CDP is faked."""
 
     def setUp(self):
         import io

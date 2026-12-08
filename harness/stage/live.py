@@ -1,6 +1,6 @@
-"""live.py - Live mode for the Mini App (TIK-1025 step 2).
+"""live.py - Live mode for the Mini App.
 
-Rav 2026-10-24 14:31: "I want for you to be able to see video kinda like how Gemini does on live mode."
+The owner 2026-10-24 14:31: "I want for you to be able to see video kinda like how Gemini does on live mode."
 
 The Live tab sends a camera frame every ~1.5 s while it is open (save_frame), and a push-to-talk clip when
 the button is released (say). Frames stay on the host in a short ring; a clip becomes one spool file that the
@@ -20,7 +20,7 @@ import config  # noqa: E402
 LIVE_DIR = Path(os.environ.get("LIVE_DIR", os.path.join(config.STATE_DIR, "live")))
 SPOOL = Path(os.environ.get("LIVE_SPOOL", os.path.join(config.STATE_DIR, "live_spool")))
 KEEP = 240                      # frames kept in the ring (6 min at 1.5 s): a long walk-and-talk hold fits
-HOLD_CAP = 20                   # frames handed with ONE hold, spread over the whole hold (TIK-1025 house tour)
+HOLD_CAP = 20                   # frames handed with ONE hold, spread over the whole hold
 HOLD_SLACK_S = 2.0              # upload + clock slack at the start of a hold
 CLIP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render")
 MAX_FRAME = 800_000
@@ -34,7 +34,7 @@ class LiveError(ValueError):
     pass
 
 
-# ---- which head hears Live (Rav 2026-10-30: "a drop down at the top near the start button ... which thread it goes to")
+# ---- which head hears Live (The owner 2026-10-30: "a drop down at the top near the start button ... which thread it goes to")
 LANE_NAMES = {"main": config.AGENT_NAME}
 
 
@@ -103,7 +103,7 @@ def recent(now=None, within=RECENT_S, n=RECENT_N):
 
 def hold_frames(start, now, cap=HOLD_CAP):
     """-> [(seconds into the hold, path)] for EVERY moment of a hold, thinned evenly to cap (first and last kept).
-    The main head's field test (TIK-1025): a minute-long house tour handed over only its last 4 frames."""
+    The main head's field test: a minute-long house tour handed over only its last 4 frames."""
     d = _frames()
     got = [p for p in sorted(d.glob("*.jpg")) if start - HOLD_SLACK_S <= int(p.stem) / 1000 <= now] if d.is_dir() else []
     if len(got) > cap:
@@ -155,7 +155,7 @@ def say(uid: int, audio: bytes, mime: str, now=None, hold_s=None, log=print, lan
     return str(job)
 
 
-# ---- One turn, many holds (Rav 20:12): "hold to talk multiple times before the package is sent ... stream the
+# ---- One turn, many holds (The owner 20:12): "hold to talk multiple times before the package is sent ... stream the
 # transcript and images to start processing before I hit ... an 'end turn' button". Each release is a SEGMENT,
 # transcribed in the background at once; End turn joins the finished transcripts + ONE sheet of the whole turn.
 SEG_MAX = 20
@@ -171,7 +171,7 @@ def _turns_file():
 
 
 def _save_turns():
-    """The open turns survive a Mini App restart (a deploy must never eat Rav's unsent clips)."""
+    """The open turns survive a Mini App restart (a deploy must never eat the owner's unsent clips)."""
     try:
         LIVE_DIR.mkdir(parents=True, exist_ok=True)
         p = _turns_file()
@@ -268,7 +268,7 @@ def add_segment(uid, audio, mime, hold_s, now=None, stt=None, notify=None, log=p
 
 
 def open_turn(uid, now=None):
-    """The clips waiting to be sent, for a page that was closed and reopened (Rav 20:49). [] when none / expired."""
+    """The clips waiting to be sent, for a page that was closed and reopened (The owner 20:49). [] when none / expired."""
     with _seg_lock:
         _ensure_loaded()
         t = _segs.get(uid)
@@ -345,7 +345,7 @@ def _piper(popen=None):
 
 
 def warm(popen=None, now=None):
-    """Rav 18:21: 'Can the voice be preloaded when I hit the start button? Or when I hold the hold to talk button.'
+    """The owner 18:21: 'Can the voice be preloaded when I hit the start button? Or when I hold the hold to talk button.'
     Starts ONE Piper that loads the voice (~1 s) and waits on stdin, so the answer's first sound skips the load.
     -> 'warm' (already one ready) | 'started'."""
     now = now or time.time()
@@ -368,7 +368,7 @@ def _take_warm(now=None):
 
 
 def speak_pcm(text, popen=None, log=print):
-    """Rav 2026-10-24: in Live mode the answer comes out of the phone, starting ASAP. Piper --output-raw writes each
+    """The owner 2026-10-24: in Live mode the answer comes out of the phone, starting ASAP. Piper --output-raw writes each
     sentence's audio as soon as it is made, so this yields raw s16le PCM while the rest is still being made.
     A warmed Piper (warm()) is used when there is one. A Piper failure is logged and ends the stream (the page
     shows it); never a silent nothing."""
@@ -403,7 +403,7 @@ def beat(on=True, now=None):
 
 
 def session_on(now=None):
-    """Is the Live session open on the phone? From its heartbeat, NOT from frames: Rav pauses the camera and keeps
+    """Is the Live session open on the phone? From its heartbeat, NOT from frames: The owner pauses the camera and keeps
     talking (20:45), and a paused camera must not send the answer to Telegram instead of the speaker."""
     return (now or time.time()) - _beat["ts"] < BEAT_FRESH_S
 

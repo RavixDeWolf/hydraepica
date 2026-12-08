@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stage.py - the agent puts something on a person's stage in the agent Mini App (TIK-1004).
+"""stage.py - the agent puts something on a person's stage in the agent Mini App.
 
   stage.py --to rav card "Title" "Body text"
   stage.py --to rav image /path/to.png [--caption "..."]

@@ -1,6 +1,6 @@
-"""chat_ledger.py - the Telegram side of the lab chat history (chat_log in the v4 chat_history.db). TIK-1027.
+"""chat_ledger.py - the Telegram side of the lab chat history (chat_log in the v4 chat_history.db).
 
-Rav 2026-10-24 16:45: "we need to keep track of transcripts and chat history for the heads, and we already
+The owner 2026-10-24 16:45: "we need to keep track of transcripts and chat history for the heads, and we already
 have this right? That just becomes another entry into that same system."
 
 So this adds to the SAME table, never a new store. tg-gateway already inserted one row per inbound update
@@ -134,8 +134,8 @@ def record_update(m, update_id, db=None):
 
 
 def record_in(m, text, origin, label=None, db=None, now=None):
-    """Rav's /j message to another lab bot (a product bot, the ticket system...): tg-gateway never sees those updates (the lane bot
-    polls them), so the head lane writes the row when it takes the job. Rav 2026-10-30: "Are all the chat transcripts
+    """the owner's /j message to another lab bot (a product bot, the ticket system...): tg-gateway never sees those updates (the lane bot
+    polls them), so the head lane writes the row when it takes the job. The owner 2026-10-30: "Are all the chat transcripts
     from all the heads being saved in the chat history log/timeline?" -> they are now. Idempotent per message."""
     chat_id = (m.get("chat") or {}).get("id")
     sid = f"tgj_{origin}_{chat_id}_{m.get('message_id')}"
@@ -155,7 +155,7 @@ def record_in(m, text, origin, label=None, db=None, now=None):
         c.close()
 
 
-SAME_MESSAGE_WINDOW_S = 6 * 3600   # tgout_<chat>_<message_id> is per BOT: two bots' message ids in Rav's chat can collide days apart
+SAME_MESSAGE_WINDOW_S = 6 * 3600   # tgout_<chat>_<message_id> is per BOT: two bots' message ids in the owner's chat can collide days apart
 
 
 def _same_message(existing_extra, x, existing_ts, now):
@@ -185,7 +185,7 @@ def record_out(chat_id, tg_thread, message_id, text, kind="text", turn=None, rep
     now = float(now or time.time())
     c = _conn(db)
     try:
-        # TIK-1416: ONE row per sent message. print_lane._api records every send the moment it goes out (a generic
+        # ONE row per sent message. print_lane._api records every send the moment it goes out (a generic
         # kind="post" row); a later, richer record_out for the same message (an answer part with its turn, a /j origin)
         # ENRICHES that row instead of adding a second one. Idempotent: the same call twice changes nothing.
         row = next((r for r in c.execute("SELECT id, content, extra, ts FROM chat_log WHERE session_id=? AND source='telegram'",
@@ -214,7 +214,7 @@ def record_out(chat_id, tg_thread, message_id, text, kind="text", turn=None, rep
 
 def record_sent_edit(chat_id, message_id, new_text, db=None, now=None, bot_id=None):
     """The bot edited its OWN message (a status bubble ticking, a card marked '-> Allowed'): the row follows the screen.
-    The first text is kept in extra.edits. A message never recorded (sent before TIK-1416) is a quiet no-op."""
+    The first text is kept in extra.edits. A message never recorded (sent before) is a quiet no-op."""
     sid = f"tgout_{chat_id}_{message_id}"
     now = float(now or time.time())
     x = {"bot_id": str(bot_id)} if bot_id is not None else {}
@@ -236,7 +236,7 @@ def record_sent_edit(chat_id, message_id, new_text, db=None, now=None, bot_id=No
 
 
 def record_edit(chat_id, message_id, tg_thread, new_text, db=None, now=None):
-    """Rav edited a message: the row's content becomes the new text; the old one is kept in extra.edits."""
+    """The owner edited a message: the row's content becomes the new text; the old one is kept in extra.edits."""
     c = _conn(db)
     try:
         for rid, content, extra in c.execute("SELECT id, content, extra FROM chat_log WHERE source='telegram' AND extra LIKE ?",
@@ -253,7 +253,7 @@ def record_edit(chat_id, message_id, tg_thread, new_text, db=None, now=None):
 
 
 def record_dropped(chat_id, message_id, tg_thread, head, age_s, db=None, now=None):
-    """TIK-1100: Rav deleted this message while it was still queued, so the head never saw it. The row stays (the lab history
+    """The owner deleted this message while it was still queued, so the head never saw it. The row stays (the lab history
     records that he wrote it) and says so in extra.dropped_deleted: which head, how long it had waited."""
     c = _conn(db)
     try:

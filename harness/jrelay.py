@@ -51,7 +51,7 @@ def spool_for(origin):
 
 
 class RelayRefused(Exception):
-    """The job is not relayed. The message says why, in words a bot may show Rav."""
+    """The job is not relayed. The message says why, in words a bot may show the owner."""
 
 
 def log(event, **kw):
@@ -64,7 +64,7 @@ def log(event, **kw):
         pass
 
 
-# ---- strangers (Rav 2026-10-29): anyone but Rav trying /j is logged in full, Rav hears about it (once per uid+origin
+# ---- strangers (The owner 2026-10-29): anyone but the owner trying /j is logged in full, the owner hears about it (once per uid+origin
 # per day), and the stranger still gets nothing from the agent. One named exception gets a canned tease from the bot
 # itself (no head, nothing relayed, no LLM), at most one per 10 min.
 ALERT_STATE = os.path.join(BASE_DIR, "jrelay_alerts.json")
@@ -84,7 +84,7 @@ def _who(m):
 
 
 def _send_rav(origin, text, post=None, fallback=None):
-    """The alert goes out through THAT bot, into Rav's private chat with it (Rav 2026-10-29: "a product bot alerts in the a product bot DM").
+    """The alert goes out through THAT bot, into the owner's private chat with it (The owner 2026-10-29: "a product bot alerts in the a product bot DM").
     Only if that fails: their main head thread, and the fallback is logged."""
     try:
         if post:
@@ -105,7 +105,7 @@ def _send_rav(origin, text, post=None, fallback=None):
 
 
 def stranger(origin, m, text, now=time.time, send=None, state_path=None, rng=random):
-    """A /j from anyone but Rav (the bot's own gate, or submit's). Logs who/where/what; alerts Rav at most once per
+    """A /j from anyone but the owner (the bot's own gate, or submit's). Logs who/where/what; alerts the owner at most once per
     (uid, origin) per 24h; -> a canned line for the bot to reply with (TEASE only, at most once per 10 min), else None.
     Never raises: a failed alert is logged, the refusal still stands."""
     f, c, name = _who(m)
@@ -150,13 +150,13 @@ def stranger(origin, m, text, now=time.time, send=None, state_path=None, rng=ran
 
 
 def allowed(uid):
-    """True only for Rav's id as an int. A str id, a bool, None: refused."""
+    """True only for the owner's id as an int. A str id, a bool, None: refused."""
     return type(uid) is int and uid == OWNER_ID
 
 
 def _check(origin, uid, chat_type, text, media=None, button=None):
     """The gate, shared by submit (bot side) and take (head side). -> text, or RelayRefused.
-    A bare "/j" is fine when it carries a photo or file (Rav 2026-10-31: "/j" on a screenshot said "nothing to say")."""
+    A bare "/j" is fine when it carries a photo or file (The owner 2026-10-31: "/j" on a screenshot said "nothing to say")."""
     if origin not in ORIGINS:
         raise RelayRefused(f"unknown origin {origin!r}")
     if not allowed(uid):
@@ -176,7 +176,7 @@ _STOP = re.compile(r"/?stop(?:@\w+)?[.!]*", re.I)
 
 def is_stop(text):
     """"/j stop", "/j STOP", "/j /stop" (nothing else after it) -> True: a control job, not a turn. The head runs it at
-    once, ahead of the queue: interrupt the lane's running turn and clear what is waiting (Rav 2026-10-29: "/j /stop"
+    once, ahead of the queue: interrupt the lane's running turn and clear what is waiting (The owner 2026-10-29: "/j /stop"
     sat "Queued (3 in line)" behind the very turn it meant to stop). "stop the music" is a normal message. Pure."""
     return isinstance(text, str) and bool(_STOP.fullmatch(text.strip()))
 
@@ -190,7 +190,7 @@ def _job(origin, m, text, now):
     except RelayRefused as e:
         log("refused", side="bot", origin=origin, uid=uid, chat=chat.get("id"), why=str(e))
         if not allowed(uid) and origin in ORIGINS:
-            e.tease = stranger(origin, m, text)          # the bot may show it; Rav is alerted inside
+            e.tease = stranger(origin, m, text)          # the bot may show it; the owner is alerted inside
         raise
     job = {"v": 1, "origin": origin, "ts": round(now(), 3), "uid": uid, "chat_id": chat["id"],
            "chat_type": chat.get("type"), "message_id": m.get("message_id"), "text": text}
@@ -207,7 +207,7 @@ MEDIA_KINDS = ("photo", "document", "video", "video_note", "voice", "audio")
 
 def reply_of(m):
     """The message this /j replies to -> {message_id, sender, text} or None; also re-validates a received job's copy
-    (given {"reply_to_message": ...} of the same shape). Rav 2026-11-02: "/j ?" on an an alerts bot alert reached the
+    (given {"reply_to_message": ...} of the same shape). The owner 2026-11-02: "/j ?" on an an alerts bot alert reached the
     head as a bare "?", so it asked him which alert he meant."""
     rt = m.get("reply_to_message")
     if not isinstance(rt, dict):
@@ -230,8 +230,8 @@ def reply_of(m):
 
 def media_of(m):
     """The attachment of a /j message (caption "/j ..." on a photo or file) -> {kind, file_id, file_name} or None.
-    Only Telegram's file_id travels; the head fetches the file with the lane bot's own token (Rav 2026-10-30).
-    "/j ..." sent as a REPLY to a photo or file means that attachment (Rav 2026-10-31: "/j see?" on his screenshot
+    Only Telegram's file_id travels; the head fetches the file with the lane bot's own token (The owner 2026-10-30).
+    "/j ..." sent as a REPLY to a photo or file means that attachment (The owner 2026-10-31: "/j see?" on his screenshot
     reached the head as bare text) -- unless the bot itself sent it: the head made that and already knows it."""
     rt = m.get("reply_to_message")
     if not any(m.get(k) for k in MEDIA_KINDS) and isinstance(rt, dict) and not (rt.get("from") or {}).get("is_bot"):
@@ -245,7 +245,7 @@ def media_of(m):
     return None
 
 
-# A press on a head's inline button in the lane bot's chat (Rav 2026-11-05: the a product bot "Yes" did nothing, the bot
+# A press on a head's inline button in the lane bot's chat (The owner 2026-11-05: the a product bot "Yes" did nothing, the bot
 # dropped every callback). Only head buttons travel ("hd:" data, the head's own format); the head re-checks who pressed.
 BUTTON_DATA = re.compile(r"hd:[A-Za-z0-9:_.-]{1,60}")
 
@@ -286,7 +286,7 @@ def submit(origin, m, text, now=time.time, spool=None, ssh=None, run=subprocess.
 
 
 def submit_button(origin, cq, now=time.time, spool=None, ssh=None, run=subprocess.run):
-    """Bot side: a press on a head button (callback_query) -> the spool, like a message. Refused: not Rav, not a
+    """Bot side: a press on a head button (callback_query) -> the spool, like a message. Refused: not the owner, not a
     private chat, or not a head button. The bot still answers the press itself so the spinner stops."""
     b = button_of(cq)
     uid = (cq.get("from") or {}).get("id") if isinstance(cq, dict) else None
@@ -329,7 +329,7 @@ def _deliver(job, spool=None, ssh=None, run=subprocess.run):
 def receive(stream=None, spool=None):
     """Head side, the forced command behind the relay ssh key: ONE job as JSON on stdin -> the spool.
     Prints "ok <path>" or "refused <why>"; exit 0 only when spooled. The gate runs here too: the key proves the
-    sender is the lane bot's host, not that the job is Rav's."""
+    sender is the lane bot's host, not that the job is the owner's."""
     raw = (stream or sys.stdin.buffer).read(MAX_TEXT + 2 * MAX_REPLY + 2000)
     peer = os.environ.get("SSH_CLIENT", "").split(" ")[0]
     try:
@@ -420,7 +420,7 @@ def token_for(origin, env_path=None):
 
 
 def prompt_for(job):
-    """What the head reads. It must know who speaks (Rav), through which lane, and where its words will land."""
+    """What the head reads. It must know who speaks (The owner), through which lane, and where its words will land."""
     o = ORIGINS[job["origin"]]
     label, epic = o["label"], o.get("epic")
     reply, said = job.get("reply"), ""

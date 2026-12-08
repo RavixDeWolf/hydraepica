@@ -1,4 +1,4 @@
-"""Tests for shared/jrelay.py (TIK-1083). Run: python3 test_jrelay.py"""
+"""Tests for shared/jrelay.py. Run: python3 test_jrelay.py"""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
 import contextlib
 import io
@@ -22,7 +22,7 @@ jr._send_rav = lambda origin, text, **k: SENT.append(text)   # never a real Tele
 import urllib.request  # noqa: E402
 def _no_net(*a, **k):
     raise RuntimeError("test tried a real network call")
-urllib.request.urlopen = _no_net   # _REAL_SEND under a mutant (e.g. "alert skips the bot DM") once sent Rav a real
+urllib.request.urlopen = _no_net   # _REAL_SEND under a mutant (e.g. "alert skips the bot DM") once sent the owner a real
                                    # "hi" through @ropegremlinbot (2026-10-29 22:57); the network is closed to tests
 OWNER, USER_B, USER_C, STRANGER = 111111111, 222222222, 333333333, 99999999
 
@@ -140,7 +140,7 @@ class Transport(unittest.TestCase):
             jr.submit("shop", msg(uid=STRANGER), "hi", ssh=["ssh", "x"], run=lambda *a, **k: self.fail("sent"))
 
     def test_media_rides_along(self):
-        """Rav 2026-10-30: a photo captioned "/j ..." through Shop lost its picture. Only a file_id travels."""
+        """The owner 2026-10-30: a photo captioned "/j ..." through Shop lost its picture. Only a file_id travels."""
         import io, contextlib
         m = msg(text=None); m["caption"] = "/j look"
         m["photo"] = [{"file_id": "small"}, {"file_id": "BIG", "width": 900}]
@@ -264,7 +264,7 @@ class Transport(unittest.TestCase):
 
 
 class Button(unittest.TestCase):
-    """Rav 2026-11-05: the Desk "Yes" button did nothing; the bot dropped every press."""
+    """The owner 2026-11-05: the Desk "Yes" button did nothing; the bot dropped every press."""
     def setUp(self):                              # own log: the Gate tests read the shared one's tail
         self._log, jr.LOG = jr.LOG, os.path.join(tempfile.mkdtemp(), "relay.log")
 

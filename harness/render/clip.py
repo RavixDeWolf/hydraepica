@@ -7,7 +7,7 @@ Prints a short report: duration, the contact sheet path (one image, every frame 
 Read sees the whole clip), the frame folder (for a closer look at one moment), scene-change times, and the transcript.
 Frames: one every 1/fps seconds, plus every scene change, capped at --max (spread evenly over the clip).
 Audio: the lane's own transcribe() (the [stt] urls, in order) -- reused, not duplicated.
-Rav 2026-10-24: "I want for you to be able to see video kinda like how Gemini does on live mode." (step 1: clips)
+The owner 2026-10-24: "I want for you to be able to see video kinda like how Gemini does on live mode." (step 1: clips)
 """
 import argparse
 import json

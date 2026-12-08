@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""tg.py - Telegram as a tool for the main head (TIK-1027). Run it from Bash; it prints one JSON line.
+"""tg.py - Telegram as a tool for the main head. Run it from Bash; it prints one JSON line.
 
-Rav 2026-10-24: "awareness of which messages I am replying to ... Knowing when a message has been forwarded.
+The owner 2026-10-24: "awareness of which messages I am replying to ... Knowing when a message has been forwarded.
 Being able to forward messages and basically, use all the telegram features."
 
-The head's chat is fixed: Rav's DM with the bot, and by default its main thread. It cannot reach
+The head's chat is fixed: the owner's DM with the bot, and by default its main thread. It cannot reach
 any other chat. --thread picks another thread in that same DM. Edit and delete work only on the bot's OWN
 messages (checked against the lab chat history). Every action is logged (tg_print.log, event head_tg) and
 every message it sends becomes a row in the lab chat history (chat_ledger).
@@ -21,8 +21,8 @@ every message it sends becomes a row in the lab chat history (chat_ledger).
   tg.py progress KEY PCT "label" [ETA]    one small progress message, edited in place (silent); `progress KEY done`
                                           deletes it
   tg.py photo|video|voice|videonote|file <path> [caption]   send media
-  tg.py buttons "<question>" "<choice>" "<choice>" ...   up to 8 tap-able choices; Rav's tap comes back to you as a
-                                                        turn: [Rav tapped "<choice>" on your question: "..."]
+  tg.py buttons "<question>" "<choice>" "<choice>" ...   up to 8 tap-able choices; the owner's tap comes back to you as a
+                                                        turn: [<name> tapped "<choice>" on your question: "..."]
   tg.py sticker <file_id | path.webp>
   tg.py poll "<question>" "<option>" "<option>" ...     (votes are not reported back; use buttons to get an answer)
 """
@@ -73,7 +73,7 @@ def _with_action(action, base, call, fn):
         stop.set(); t.join(1)
 
 
-# Rav 2026-10-26: a progress bar "in its own message that disappears when done, so it can stay small. Try to not
+# The owner 2026-10-26: a progress bar "in its own message that disappears when done, so it can stay small. Try to not
 # let it scroll horizontal". One message per KEY, edited in place; `done` deletes it. Plain text (a code block
 # scrolls sideways on a phone); every line kept short.
 PROGRESS_FILE = os.path.join(STATE_DIR, "progress.json")
@@ -84,9 +84,9 @@ GRAD, EMPTY = "🟩" * 10, "🟨"
 def progress_text(pct, label, eta="", now=None):
     """two short lines, e.g. '🟩🟩🟩🟩🟩🟩🟨🟨🟨🟨 58%' / 'avatar outro · ETA 4m20s'. Pure (pass `now` for "busy").
     pct "busy" = the job gives no progress and has no history: a block walks along the bar so it visibly lives,
-    and no percentage is claimed (Rav 2026-10-28: a bar frozen at 0% "is not exactly a progress bar")."""
+    and no percentage is claimed (The owner 2026-10-28: a bar frozen at 0% "is not exactly a progress bar")."""
     if str(pct) == "busy":
-        # no bar at all (Rav 2026-10-28: a walking blue square read as nonsense): an hourglass that flips each redraw
+        # no bar at all (The owner 2026-10-28: a walking blue square read as nonsense): an hourglass that flips each redraw
         glass = "⏳" if int((now if now is not None else time.time()) // 20) % 2 == 0 else "⌛"
         line2 = label.strip()
         if len(line2) > LINE_MAX:
@@ -99,7 +99,7 @@ def progress_text(pct, label, eta="", now=None):
         line2 = f"{line2} · ETA {eta}" if line2 else f"ETA {eta}"
     if len(line2) > LINE_MAX:
         line2 = line2[:LINE_MAX - 1].rstrip() + "…"
-    # Telegram text has no colour, so emoji squares: the bar starts all yellow and turns green as it fills (Rav 2026-10-27)
+    # Telegram text has no colour, so emoji squares: the bar starts all yellow and turns green as it fills (The owner 2026-10-27)
     return f"{''.join(GRAD[i] for i in range(fill))}{EMPTY * (BAR_W - fill)} {pct}%\n{line2}"
 
 
@@ -193,7 +193,7 @@ def _progress(args, base, thread, call=None):
     mid = _record(res, thread, text, "progress")
     st[key] = {"id": mid, "text": text}; json.dump(st, open(PROGRESS_FILE, "w"))
     # pinned while active, silently; deleting the message on `done` removes the pin too. The thread MUST be named:
-    # without message_thread_id Telegram pins it chat-wide and the pin never shows inside the thread (Rav 2026-10-27)
+    # without message_thread_id Telegram pins it chat-wide and the pin never shows inside the thread (The owner 2026-10-27)
     try:
         api("pinChatMessage", call, chat_id=OWNER, message_id=mid, message_thread_id=thread, disable_notification=True)
         pinned = True
@@ -347,7 +347,7 @@ def run(argv, call=None):
         if not os.path.isfile(path):
             raise TgError(f"no such file: {path}")
         bad = media_problem(act, path)
-        if bad:                                              # never send Rav a broken file (model-proofing, TIK-1039)
+        if bad:                                              # never send the owner a broken file (model-proofing)
             raise TgError(f"not sent: {bad}")
         method, field, ctype = MEDIA[act]
         fields = {k: str(v) for k, v in base.items()}

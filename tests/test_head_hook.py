@@ -40,7 +40,7 @@ if __name__ == "__main__":
 
 
 class MidturnTest(unittest.TestCase):
-    """TIK-1421: a keyed mid-turn message is handed to the running turn once and recorded as delivered."""
+    """a keyed mid-turn message is handed to the running turn once and recorded as delivered."""
     def setUp(self):
         for p in (H.MIDTURN, H.MIDTURN_OFF, H.MIDTURN_DONE):
             if os.path.exists(p):
@@ -54,7 +54,7 @@ class MidturnTest(unittest.TestCase):
     def test_keyed_message_is_delivered_once_and_recorded(self):
         self.write(ts=1, text="also check the logs", k="abc")
         note = H.midturn_note()
-        self.assertIn("[Rav, mid-turn]", note); self.assertIn("also check the logs", note); self.assertIn("NOT come again", note)
+        self.assertIn("[Owner, mid-turn]", note); self.assertIn("also check the logs", note); self.assertIn("NOT come again", note)
         self.assertIn('"abc"', open(H.MIDTURN_DONE).read())
         self.assertEqual(H.midturn_note(), "", "told once")
 

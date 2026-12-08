@@ -1,4 +1,4 @@
-"""tg_webapp_auth.py - the ONE check that a Telegram Mini App request comes from who it says (TIK-1004).
+"""tg_webapp_auth.py - the ONE check that a Telegram Mini App request comes from who it says.
 
 Telegram signs the Mini App's `initData` with the bot's token. This verifies that signature on the server, as
 documented at https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app:

@@ -1,9 +1,9 @@
-"""head_lane.py - Telegram thread "the main head" <-> the Claude Code head on the host (TIK-0361/0362).
+"""head_lane.py - Telegram thread "the main head" <-> the Claude Code head on the host (ticket 361/0362).
 
-Rav 2026-10-23 23:46: "ClaudeCode on the home server ... when I am mobile and my laptop is in the bag, I can still talk to the agent ...
+The owner 2026-10-23 23:46: "ClaudeCode on the home server ... when I am mobile and my laptop is in the bag, I can still talk to the agent ...
 same under models as in CDT so less variables." 2026-10-24 00:02: "go".
 
-Path IN: Rav's message in their main head thread -> tg-gateway -> this lane -> head_bridge.py (unix socket,
+Path IN: the owner's message in their main head thread -> tg-gateway -> this lane -> head_bridge.py (unix socket,
 <state_dir>/head.sock) -> typed into the Claude Code REPL in tmux.
 Path OUT (v2, 2026-10-24): the head's own hook events (claude-head/hooks/head_hook.py -> events.jsonl), not its
 screen: PreToolUse feeds one silent status bubble edited in place, PermissionRequest becomes an Allow / Deny card
@@ -25,9 +25,9 @@ import urllib.error
 from collections import deque
 
 import tgapi       # Telegram send/reply/upload/download + the lane log
-import chat_ledger  # the Telegram rows of the lab chat history: reply / forward context (TIK-1027)
+import chat_ledger  # the Telegram rows of the lab chat history: reply / forward context
 
-# TIK-1082: one lane per head thread. "main" = the main head, the original (paths unchanged). A second head (e.g.
+# one lane per head thread. "main" = the main head, the original (paths unchanged). A second head (e.g.
 # "techsup") is this same module loaded again with _LANE set (see _load_lane): its own state dir, socket, thread
 # file, queue and worker, so two threads never share a REPL, a queue or a reply target.
 import config
@@ -76,7 +76,7 @@ def _load_threads():
 
 _load_threads()
 
-# TIK-1131: a "/j only" lane shares its Telegram topic with another system. Rav's Email topic belongs to the email
+# a "/j only" lane shares its Telegram topic with another system. the owner's Email topic belongs to the email
 # bot (tg_gateway EMAIL_LANES); only messages that start with "/j" come to this head, everything else stays the
 # email bot's exactly as before. Replies still go into that topic.
 J_ONLY_LANES = ("mail", "jmail", "notes")   # topics shared with another system (email bot, notes capture)
@@ -94,7 +94,7 @@ def j_body(text):
     return t[mt.end():].strip() if mt else None
 
 
-# Rav 2026-10-30: "we don't need a /j for the email thread" - every email-bot command is a /command, and its plain
+# The owner 2026-10-30: "we don't need a /j for the email thread" - every email-bot command is a /command, and its plain
 # text went to the host's v4 endpoint and nothing came back. One exception, kept: after Reply/Forward the email bot waits
 # for the body as plain text (its session "awaiting"), so that text stays the email bot's.
 EMAIL_SESSION = os.path.expanduser(config.section("email").get("session_file", "/nonexistent"))   # optional email bot
@@ -194,7 +194,7 @@ def parse_permission(lines):
 
     # The real box is the LAST "1." block on screen whose options are Yes/No answers. Taking the FIRST "1." picked
     # a numbered list in the head's own reply ("1. Channel: Skywolf...") and posted it as the question, with its
-    # lines as buttons, again on every re-check (TIK-1416, 2026-11-01 19:02).
+    # lines as buttons, again on every re-check (2026-11-01 19:02).
     first, opts = None, []
     for j, l in enumerate(rows):
         mo = _OPT.match(l)
@@ -251,7 +251,7 @@ SPILL_AT = 7000          # head_bridge.MAX_SEND is 8000; a longer prompt is save
 
 
 def fit(prompt, folder=None):
-    """A prompt too long for the bridge -> its start + where the whole text is saved (Rav 2026-10-30, a 4000+ paste)."""
+    """A prompt too long for the bridge -> its start + where the whole text is saved (The owner 2026-10-30, a 4000+ paste)."""
     if len(prompt) <= SPILL_AT:
         return prompt
     folder = folder or os.path.join(STATE_DIR, "long")
@@ -276,7 +276,7 @@ PERM_ANSWERS = {"yes": "1", "y": "1", "1": "1", "ok": "1", "allow": "1",
 
 def perm_answer(text):
     """A typed answer to a permission question -> (key, rest) or (None, None). The first word decides; what follows
-    rides along as a note (Rav 2026-11-05: "/j Yes, and also that button doesn't seem to work" was refused). Pure."""
+    rides along as a note (The owner 2026-11-05: "/j Yes, and also that button doesn't seem to work" was refused). Pure."""
     t = re.sub(r"^/j(?:\s+|$)", "", (text or "").strip(), flags=re.I)
     mt = re.match(r"([a-z0-9]+)(?:[\s,.!:;-]+(.*))?$", t, re.I | re.S)
     if not mt or mt.group(1).lower() not in PERM_ANSWERS:
@@ -431,7 +431,7 @@ def show_thoughts(tok, m):
 
 
 def close_thoughts(cq, data, tok, answer):
-    """hd:x:<key> -> delete the thoughts messages (and the /thoughts command). Rav only."""
+    """hd:x:<key> -> delete the thoughts messages (and the /thoughts command). The owner only."""
     if (cq.get("from") or {}).get("id") not in HEAD_UIDS:
         answer("Not yours."); return
     o = _jload(OPEN_THOUGHTS, {})
@@ -578,10 +578,10 @@ def events_size(path=None):
 
 
 # ---------------------------------------------------------------- indicators
-# Rav 2026-10-24: "all the indicators wired intelligently". A reaction on HIS message carries the state
+# The owner 2026-10-24: "all the indicators wired intelligently". A reaction on HIS message carries the state
 # (queued -> working -> needs you -> done / failed); the chat's typing bar runs only while the head works.
 REACT = {"queued": "👀", "working": "✍", "permission": "🙏", "done": "👍", "failed": "👎",
-         "seen": "👌"}   # seen: taken into the turn that was running (TIK-1421); its answer is in that turn's reply
+         "seen": "👌"}   # seen: taken into the turn that was running; its answer is in that turn's reply
 
 
 def _react(tok, m, state):
@@ -592,7 +592,7 @@ def _react(tok, m, state):
         tgapi._log("head", event2="react_fail", state=state, error=str(e)[:150])
 
 
-# TIK-1100 (Rav 2026-10-28): "if I delete it in time, great". The Bot API sends NO deletion updates in private chats, so the
+# (The owner 2026-10-28): "if I delete it in time, great". The Bot API sends NO deletion updates in private chats, so the
 # only way to know is to ask, at the moment a queued message is about to be handed to the head. Reacting to a message that no
 # longer exists answers "Bad Request: message to react not found" (probed 2026-10-31 with an id that does not exist); the
 # reaction we set (the queued eyes) is the one it already carries, so a live message sees no change. NO hold: nothing is ever
@@ -626,7 +626,7 @@ def message_gone(tok, m, api=None):
 
 
 def drop_if_deleted(tok, m, now=time.time, gone=None):
-    """-> True when Rav deleted this still-queued message: it is dropped (never handed to the head) and the drop is logged in
+    """-> True when the owner deleted this still-queued message: it is dropped (never handed to the head) and the drop is logged in
     the print log and the chat ledger (Iron Rule 12: no silent drops). Only plain inbound text carries the mark."""
     if not m.get("_gone_check") or os.path.exists(GONE_OFF):
         return False
@@ -643,11 +643,11 @@ def drop_if_deleted(tok, m, now=time.time, gone=None):
     return True
 
 
-# Rav 2026-10-26: "say sending image while you are editing/processing an image to be sent". A tool call that works
+# The owner 2026-10-26: "say sending image while you are editing/processing an image to be sent". A tool call that works
 # on an image switches the chat indicator from typing to upload_photo; it holds through a run of image steps.
 _IMG_WORK = re.compile(r"jedit\.py|layout\.py|ba\.py|render\.py|vectorize|cover\.py|retouch|upright|"
                        r"\.(png|jpe?g|webp|gif|heic|tiff?)\b|from PIL|Image\.open|stage\.py .*image", re.I)
-# Rav 2026-10-26: "while video work is happening can the indicator say sending video". Checked BEFORE images:
+# The owner 2026-10-26: "while video work is happening can the indicator say sending video". Checked BEFORE images:
 # a video job touches stills too, and the bigger job should win.
 _VID_WORK = re.compile(r"ffmpeg|ffprobe|motion\.py|itk_run|infinitetalk|latentsync|assemble\.sh|"
                        r"clip\.py|\.(mp4|mov|webm|mkv)\b", re.I)
@@ -669,7 +669,7 @@ def chat_action_for(tool, inp):
 
 class _Typing:
     """sendChatAction lasts ~5 s, so it is renewed every 4 s until the turn ends (or the upload finishes).
-    action: typing, or upload_photo / upload_document while a file goes up (Rav 2026-10-26: a photo that lagged
+    action: typing, or upload_photo / upload_document while a file goes up (The owner 2026-10-26: a photo that lagged
     on mobile looked missing; with the indicator it reads as on its way)."""
     def __init__(self, tok, m, action="typing"):
         self.tok, self.m, self.stop, self.action = tok, m, threading.Event(), action
@@ -708,7 +708,7 @@ def _send_card(tok, m, text, kb):
 
 
 def card_fingerprint(perm, lines):
-    """TIK-1416: one prompt = one card. The same box seen again (the turn re-followed, a button pressed, a re-check) is
+    """one prompt = one card. The same box seen again (the turn re-followed, a button pressed, a re-check) is
     NOT a new question; its card was already posted. Keyed by what the card would say, or by the pane tail when unparsed."""
     if perm:
         return json.dumps([perm.get("title"), perm.get("detail"), perm.get("question"), perm.get("options")], sort_keys=True)
@@ -724,7 +724,7 @@ def _perm_closed():
 
 def live_box(call):
     """The permission box on the pane NOW (parsed), or None. Read fresh every time: the bridge's state word is a
-    classifier, the box itself is the evidence (TIK-1416: taps on a gone box typed '1321' into the REPL)."""
+    classifier, the box itself is the evidence (taps on a gone box typed '1321' into the REPL)."""
     lines = (call({"t": "tail", "lines": 120}, wait=10) or {}).get("lines") or []
     return parse_permission(list(lines)[-60:])
 
@@ -747,7 +747,7 @@ def _mark_card(tok, msg, data, fallback):
 
 
 def on_perm_button(cq, data, tok, answer):
-    """hd:p:<pid>:a|d -> the waiting hook's answer file. Rav only; a request no longer parked is closed."""
+    """hd:p:<pid>:a|d -> the waiting hook's answer file. The owner only; a request no longer parked is closed."""
     uid = (cq.get("from") or {}).get("id")
     parts = data.split(":")
     if uid not in HEAD_UIDS or len(parts) != 4 or parts[3] not in ("a", "d") or not re.fullmatch(r"[0-9a-f]{12}", parts[2]):
@@ -766,7 +766,7 @@ def on_perm_button(cq, data, tok, answer):
 
 
 def on_button(cq, data, tok, call=None):
-    """hd:<key> pressed on a terminal-prompt card (fallback). Rav only; the head must still be on the prompt.
+    """hd:<key> pressed on a terminal-prompt card (fallback). The owner only; the head must still be on the prompt.
     hd:p:... is the hook path (on_perm_button)."""
     call = call or bridge
     uid = (cq.get("from") or {}).get("id")
@@ -794,7 +794,7 @@ def on_button(cq, data, tok, call=None):
     if st != "permission_prompt":
         answer("That question is already closed."); return
     perm = live_box(call)
-    if not key_allowed(perm, key):                     # TIK-1416: the box is gone or never offered this number: no key
+    if not key_allowed(perm, key):                     # the box is gone or never offered this number: no key
         tgapi._log("head", event2="button_stale", key=key, box=bool(perm))
         _perm_closed()
         answer("That question is already closed."); return
@@ -1029,7 +1029,7 @@ class _IO:
         tgapi._reply(self.tok, self.m, text)
 
     def answer(self, md):
-        """-> message ids of the parts sent. Each part is also a row in the lab chat history (TIK-1027)."""
+        """-> message ids of the parts sent. Each part is also a row in the lab chat history."""
         ids = self._answer(md)
         for i in ids:
             try:
@@ -1044,10 +1044,10 @@ class _IO:
     def _answer(self, md):
         """-> message ids of the parts sent (for /thoughts and /show).
         A rich message first (real tables, task lists, headings; Bot API 10.1+), then Telegram HTML parts."""
-        if self.m.get("_relay"):                 # TIK-1083: posted by a lane bot; the prefix is the boundary
+        if self.m.get("_relay"):                 # posted by a lane bot; the prefix is the boundary
             md = jrelay.PREFIX + md
         self.md = md
-        # TIK-1028 tangents: the answer is a reply to the message it answers, so each reply chain stays together
+        # the answer is a reply to the message it answers, so each reply chain stays together
         rp = {"reply_parameters": {"message_id": self.m["message_id"], "allow_sending_without_reply": True}}\
             if self.m.get("message_id") else {}
         if len(md) <= RICH_LIMIT:
@@ -1133,7 +1133,7 @@ def perm_card_hook(pid, tool, inp):
     return text, kb
 
 
-REACTIONS = os.path.join(STATE_DIR, "reactions.jsonl")   # Rav's reactions to head answers: feedback, never a turn
+REACTIONS = os.path.join(STATE_DIR, "reactions.jsonl")   # the owner's reactions to head answers: feedback, never a turn
 REACTIONS_OFF = os.path.join(STATE_DIR, "reactions.off")  # byte offset already folded into a prompt
 
 
@@ -1143,8 +1143,8 @@ def _emojis(rs):
 
 
 def on_reaction(r, path=None, turns=None, now=time.time):
-    """message_reaction update -> recorded as feedback (Rav 2026-10-24: "without it activating a turn ... I do want
-    you to know about them next turn"). Only Rav's reactions on a head ANSWER count (turns.json knows them).
+    """message_reaction update -> recorded as feedback (The owner 2026-10-24: "without it activating a turn ... I do want
+    you to know about them next turn"). Only the owner's reactions on a head ANSWER count (turns.json knows them).
     -> the record written, or None. Never starts a turn, never replies."""
     uid = (r.get("user") or {}).get("id")
     mid = r.get("message_id")
@@ -1165,10 +1165,10 @@ def on_reaction(r, path=None, turns=None, now=time.time):
     return rec
 
 
-# TIK-1017 (asked by the main head): when an answer never reached Rav, or his messages were refused, the head must
+# (asked by the main head): when an answer never reached the owner, or his messages were refused, the head must
 # hear it at the start of its next prompt - once - instead of learning it from "that was weird" 23 min later.
 UNDELIVERED = os.path.join(STATE_DIR, "undelivered.json")
-# TIK-1017: a message Rav sends while a turn runs is ALSO written here; head_hook hands it to the head at its next
+# a message the owner sends while a turn runs is ALSO written here; head_hook hands it to the head at its next
 # tool call (PostToolUse additionalContext), so "stop, wrong screen" lands mid-turn. It still runs as the next turn.
 MIDTURN = os.path.join(STATE_DIR, "midturn.jsonl")
 
@@ -1209,7 +1209,7 @@ def pending_notice(path=None, commit=True):
 
 
 def note_midturn(text, path=None, now=time.time, key=None):
-    """-> True when written. With a key (TIK-1421) the hook that hands it to the running turn records the key in
+    """-> True when written. With a key the hook that hands it to the running turn records the key in
     MIDTURN_DONE, and the queued copy of the same message is then never run as a turn of its own."""
     try:
         os.makedirs(os.path.dirname(path or MIDTURN), exist_ok=True)
@@ -1224,7 +1224,7 @@ def note_midturn(text, path=None, now=time.time, key=None):
         return False
 
 
-# TIK-1421 (Rav 2026-11-01: add context on the fly, like the Notion / Claude apps, without a second turn). A message that
+# (The owner 2026-11-01: add context on the fly, like the Notion / Claude apps, without a second turn). A message that
 # arrives while a turn runs is written to MIDTURN with a key AND queued as before. The head's PostToolUse hook hands it to
 # the running turn at the next tool call and appends the key here. When the queue reaches that message, a delivered key =
 # the turn already had it: no second turn (logged, 👍). No tool call after it arrived = never delivered = it runs as its
@@ -1281,7 +1281,7 @@ def trim_midturn_done(path=None, keep=MIDTURN_DONE_KEEP):
     return len(lines) - keep
 
 
-PROBE_ONLY = re.compile(r"^ALIVE headsafe-probe-[0-9a-f]+$")   # 2026-11-02 #28912: it reached Rav's thread mid-turn
+PROBE_ONLY = re.compile(r"^ALIVE headsafe-probe-[0-9a-f]+$")   # 2026-11-02 #28912: it reached the owner's thread mid-turn
 
 
 def _midturn_key():
@@ -1299,7 +1299,7 @@ def skip_if_delivered(tok, m, path=None):
 
 
 def mark_stopped(path=None, now=time.time):
-    """An interrupt (Escape) ends the head's turn WITHOUT a Stop hook event (06:00 2026-10-24: Rav's /stop worked,
+    """An interrupt (Escape) ends the head's turn WITHOUT a Stop hook event (06:00 2026-10-24: the owner's /stop worked,
     the lane kept waiting and the typing bar ran on). /stop writes its own marker into the event log so the
     following turn ends and /status reads idle."""
     try:
@@ -1310,7 +1310,7 @@ def mark_stopped(path=None, now=time.time):
 
 
 def head_state(read=None, size=None):
-    """busy / idle from the head's OWN hook events, not its screen (TIK-1017). -> 'busy' | 'idle' | 'unknown'."""
+    """busy / idle from the head's OWN hook events, not its screen. -> 'busy' | 'idle' | 'unknown'."""
     read, size = read or read_events, size or events_size
     recs, _ = read(max(0, size() - 200000))
     for r in reversed(recs):
@@ -1355,24 +1355,24 @@ def pending_feedback(path=None, off_path=None, commit=True):
             ". Note it; act on it only if it is relevant.] ")
 
 
-# TIK-1028: Rav fixes typos by editing ("wipe vs welp"). An edit to a message still in the queue replaces it; an
+# The owner fixes typos by editing ("wipe vs welp"). An edit to a message still in the queue replaces it; an
 # edit mid-turn is a mid-turn note; otherwise the head hears it once, in front of its next prompt.
 EDITS = os.path.join(STATE_DIR, "edits.json")
 
 
-EDIT_NEW_MAX = 1500        # TIK-1044: the head must see the WHOLE edited text (the first cut kept 300 chars and the hook preview cut it again)
+EDIT_NEW_MAX = 1500        # the head must see the WHOLE edited text (the first cut kept 300 chars and the hook preview cut it again)
 EDIT_OLD_MAX = 200
 
 
 def on_edit(e, path=None, tok=None, enqueue=None):
-    """edited_message update -> 'requeued' | 'midturn' | 'turn' | 'noted' | 'unchanged' | None (not Rav's, not this thread, no text).
-    TIK-1044 (Rav: "If you don't see the edit in this message, we have a gap/bug"): an edit that lands AFTER the head answered becomes its own
+    """edited_message update -> 'requeued' | 'midturn' | 'turn' | 'noted' | 'unchanged' | None (not the owner's, not this thread, no text).
+    (The owner: "If you don't see the edit in this message, we have a gap/bug"): an edit that lands AFTER the head answered becomes its own
     turn with the full new text (when a token is given; without one it is noted for the next prompt as before); an edit to a message still
     waiting in the queue replaces its text AND says it was edited; an edit that changes nothing is recorded and ignored."""
     uid = (e.get("from") or {}).get("id")
     tid, mid = e.get("message_thread_id"), e.get("message_id")
     new = e.get("text") or e.get("caption")
-    if J_ONLY:                                 # TIK-1131: an edit to an email-bot message is not this head's
+    if J_ONLY:                                 # an edit to an email-bot message is not this head's
         new = lane_body(new)
     if uid not in HEAD_UIDS or HEAD_THREADS.get(uid) != tid or not new:
         return None
@@ -1474,7 +1474,7 @@ def heal(call, io, sleep=time.sleep, now=time.time, asleep=False):
 
 
 def _turn(*a, **k):
-    """TIK-1028: while a lane turn runs the follow-up relay stays out of the event log, and when it ends everything up to now
+    """while a lane turn runs the follow-up relay stays out of the event log, and when it ends everything up to now
     is settled (the turn's own reply was delivered by follow()), so the relay's baseline moves to the end of the log."""
     _state["busy_n"] = _state.get("busy_n", 0) + 1
     try:
@@ -1491,7 +1491,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
     if st in GATES and gate_of(resp) is None:      # the word is in the scrollback, not at the prompt
         tgapi._log("head", event2="gate_ignored", state=st)
         st = "unknown"
-    if st == "dead" and text is not None:          # TIK-1005: a crashed head is restarted, and says so
+    if st == "dead" and text is not None:          # a crashed head is restarted, and says so
         st = heal(call, io, sleep, now)
     elif st == "asleep" and text is not None:      # idle-slept; wake it quietly, same conversation
         st = heal(call, io, sleep, now, asleep=True)
@@ -1499,7 +1499,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
             return                                 # the failed wake was said in heal(); nothing to type into
     if text is not None and _state["waiting_permission"] and st == "permission_prompt":
         key = perm_answer(text)[0]
-        if key and not key_allowed(live_box(call), key):   # TIK-1416: the box is gone -> his words are a message, not a key
+        if key and not key_allowed(live_box(call), key):   # the box is gone -> his words are a message, not a key
             tgapi._log("head", event2="typed_answer_stale", key=key)
             _perm_closed()
     if text is None:
@@ -1547,7 +1547,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
         _state["waiting_permission"] = True
         lines = (call({"t": "tail", "lines": 120}, wait=10) or {}).get("lines", [])
         fp = card_fingerprint(parse_permission(list(lines)[-60:]), lines)
-        if fp and _state.get("legacy_card") == fp:     # TIK-1416: the same box again -> its card is already up, one per prompt
+        if fp and _state.get("legacy_card") == fp:     # the same box again -> its card is already up, one per prompt
             tgapi._log("head", event2="card_dup")
             io.react("permission")
             return
@@ -1559,7 +1559,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
     io.finish()
     tgapi._log("head", event2="turn", outcome=outcome, chars=len(payload or ""), steps=len(io.tools))
     if outcome == "done" and PROBE_ONLY.match((payload or "").strip()):
-        tgapi._log("head", event2="probe_answer_not_relayed", lane=_LANE)   # headsafe's REPL check, not Rav's answer
+        tgapi._log("head", event2="probe_answer_not_relayed", lane=_LANE)   # headsafe's REPL check, not the owner's answer
         return
     if outcome == "done":
         body, files = media_lines(payload)
@@ -1568,7 +1568,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
             io.remember(deliver(io, body or "(no text reply)", sleep=sleep))
         for p in files:
             io.send_file(p)
-        if m.get("_from_voice"):                     # TIK-1019 B: voice in -> voice out, with its exact text
+        if m.get("_from_voice"):                     # voice in -> voice out, with its exact text
             words = said or speakable(body)
             # Live mode: out of the phone's speaker, streamed while it is made; a voice note only if Live is closed
             if not (m.get("_live") and live_speak(words)):
@@ -1589,7 +1589,7 @@ def _turn_run(tok, m, text, call=bridge, io=None, read=read_events, sleep=time.s
     else:
         why = payload or "no reply"
         note_undelivered(why=f"lane stopped waiting: {why}")
-        try:                                      # TIK-1087: say what is on the screen, not "may still be working"
+        try:                                      # say what is on the screen, not "may still be working"
             tl = [l.strip() for l in ((bridge({"t": "tail", "lines": 12}) or {}).get("lines") or []) if l.strip()]
         except Exception as e:
             tl = [f"(screen unreadable: {type(e).__name__})"]
@@ -1624,7 +1624,7 @@ def deliver(io, md, sleep=time.sleep):
     return ids
 
 
-# Choice buttons the head sends with tg.py buttons (TIK-1028 "use all the telegram features"): Rav taps one, the
+# Choice buttons the head sends with tg.py buttons ("use all the telegram features"): The owner taps one, the
 # head gets it as a turn, the message shows what he chose. tg.py writes BUTTONS; each question answers once.
 BUTTONS = os.path.join(STATE_DIR, "buttons.json")
 
@@ -1780,7 +1780,7 @@ MEDIA_MARK = object()      # queue item: build the prompt from the attachment in
 
 def rich_text(rm):
     """A rich message (Bot API 10.1: {"blocks": [{"type": "paragraph", "text": ["plain", {"type": "bold", "text": "x"}]}]})
-    -> plain text, one line per block. Rav 2026-10-31: a forwarded agent answer has no "text", only "rich_message", and
+    -> plain text, one line per block. The owner 2026-10-31: a forwarded agent answer has no "text", only "rich_message", and
     the lane said "That kind of message isn't supported". Unknown block types still give up their words. Pure."""
     def words(x):
         if isinstance(x, str):
@@ -1798,7 +1798,7 @@ def rich_text(rm):
 
 
 def media_kind(m):
-    # video_note = Telegram's round video (TIK-1025: Rav's clip at 14:49 was refused as "not supported")
+    # video_note = Telegram's round video (the owner's clip at 14:49 was refused as "not supported")
     return next((k for k in ("photo", "document", "voice", "audio", "video", "video_note") if m.get(k)), None)
 
 
@@ -1808,7 +1808,7 @@ CLIP_REPORT_MAX = 3500
 
 
 def run_clip(path, run=None):
-    """TIK-1025 item 2: the lane runs clip.py on every video, so the head cannot skip looking.
+    """the lane runs clip.py on every video, so the head cannot skip looking.
     -> clip.py's report (contact sheet path, frames folder, scene changes, transcript), or None (logged)."""
     import subprocess
     run = run or subprocess.run
@@ -1898,9 +1898,9 @@ def media_to_text(tok, m):
     if kind in ("voice", "audio") and tr is None:
         tgapi._reply(tok, m, "⚠️ Couldn't transcribe that voice note; passing the audio file to the head instead.")
     if kind in ("voice", "audio") and tr is not None:
-        # TIK-1019 A: Rav sees what was heard at once, so he can /stop on a misheard word
+        # The owner sees what was heard at once, so he can /stop on a misheard word
         tgapi._reply(tok, m, "📝 heard: " + tr.strip())
-        m["_from_voice"] = True                      # TIK-1019 B: the answer is spoken back
+        m["_from_voice"] = True                      # the answer is spoken back
     clip = run_clip(path) if kind in ("video", "video_note") else None
     if kind in ("video", "video_note") and clip is None:
         tgapi._reply(tok, m, "⚠️ Couldn't pre-process that video; the head will look at it itself.")
@@ -1911,14 +1911,14 @@ def media_to_text(tok, m):
 COMMANDS = ("/stop", "/new", "/status", "/help", "/thoughts", "/show", "/model", "/usage")
 # Machine stats in any topic: "/ram" = this machine, "/ram build" = one named in [machines] (hostload.py).
 HOSTLOAD = ("/ram", "/vram", "/storage", "/load", "/loadavg")
-# TIK-1087 (2026-10-27 20:55): Rav's "/usage" was typed raw into the REPL; Claude Code opened its interactive usage
+# (2026-10-27 20:55): the owner's "/usage" was typed raw into the REPL; Claude Code opened its interactive usage
 # panel, which waits for a key, and every later message sat behind it for an hour. Slash commands that open a screen
 # are never typed raw: /usage is driven here (open, read, Escape, verify closed); the rest are refused with a reason.
 INTERACTIVE = ("/config", "/cost", "/stats", "/resume", "/agents", "/mcp", "/permissions", "/hooks", "/memory",
                "/login", "/logout", "/doctor", "/ide", "/theme", "/privacy-settings", "/usage-credits", "/plugin",
                "/export", "/rewind", "/output-style", "/terminal-setup", "/vim")
 
-# Rav 2026-10-24: "/model ... pop up 4 buttons. Haiku, Sonnet, Opus, Fable (others later); the default is slow/low
+# The owner 2026-10-24: "/model ... pop up 4 buttons. Haiku, Sonnet, Opus, Fable (others later); the default is slow/low
 # and the latest version of each." Slow = fast mode left off (never toggled here); low = /effort low.
 # Typing bare "/model" into the REPL opens an interactive picker the lane cannot drive (it hung there 02:34).
 MODELS = [("haiku", "Haiku", "claude-haiku-5-5"), ("sonnet", "Sonnet", "claude-sonnet-5-5"),
@@ -1929,7 +1929,7 @@ _SET_EFFORT = re.compile(r"⎿\s*(Set effort level to \w+)")
 
 
 def model_card():
-    """2x2 buttons (Rav's UI rule: group, don't line up 1x4). Callback hd:m:<key>. Pure."""
+    """2x2 buttons (the owner's UI rule: group, don't line up 1x4). Callback hd:m:<key>. Pure."""
     b = [{"text": label, "callback_data": f"hd:m:{key}"} for key, label, _ in MODELS]
     return (f"🧠 Model for the head — latest of each, effort low, fast mode off.",
             {"inline_keyboard": [b[0:2], b[2:4]]})
@@ -2041,7 +2041,7 @@ RENDER = os.path.join(HERE, "render", "render.py")
 
 
 def show_prompt(answer_md, extra=""):
-    """What the head is asked when Rav replies /show to an answer. Pure."""
+    """What the head is asked when the owner replies /show to an answer. Pure."""
     return (f"{OWNER} replied /show to one of your answers (from Telegram): they want to SEE it. Make the single best "
             "visual of it as a PNG: a diagram -> mermaid via `python3 " + RENDER + " mermaid FILE`; a chart -> "
             "matplotlib, save a PNG; a table or notes -> `" + RENDER + " md FILE`; a page -> `" + RENDER +
@@ -2093,7 +2093,7 @@ def command(m, tok, cmd, call=None):
         threading.Thread(target=_stats, daemon=True).start()
         return
     if cmd in INTERACTIVE:
-        say(f"{cmd} opens an interactive screen the head can't drive from Telegram, so I didn't type it (TIK-1087). "
+        say(f"{cmd} opens an interactive screen the head can't drive from Telegram, so I didn't type it. "
             "/usage and /model work here.")
         return
     if cmd == "/usage":
@@ -2116,7 +2116,7 @@ def command(m, tok, cmd, call=None):
         recs, _ = read_events(max(0, events_size() - 200000))
         mode = next((r["data"].get("permission_mode") for r in reversed(recs) if (r.get("data") or {}).get("permission_mode")), "?")
         tools = _state.get("tools") or []
-        live = st if st in ("dead", "asleep") else head_state()   # busy/idle from its own events, not its screen (TIK-1017)
+        live = st if st in ("dead", "asleep") else head_state()   # busy/idle from its own events, not its screen
         say(f"State: {live} · mode: {mode} · queued: {len(_q)}" + ("\nLast steps:\n" + "\n".join(tools[-5:]) if tools else ""))
     else:
         say(f"Talk to the head here. Text, photos, files and voice notes all work.\n"
@@ -2142,12 +2142,12 @@ def _serve(tok):
             tk = tok
             try:
                 tk = _tok_for(m, tok)                      # a relayed turn speaks with the origin bot's token
-                if skip_if_delivered(tk, m):               # TIK-1421: the turn it arrived in already had it
+                if skip_if_delivered(tk, m):               # the turn it arrived in already had it
                     continue
-                m, text = _burst(tk, m, text)              # Rav 2026-11-01: a multi-part send is ONE turn
+                m, text = _burst(tk, m, text)              # The owner 2026-11-01: a multi-part send is ONE turn
                 if m is not None:
-                    claim_midturn(m, text)                 # TIK-1421: run as its own turn -> the hook must not re-tell it
-                if m is None or drop_if_deleted(tk, m):    # TIK-1100: Rav deleted it while it waited: the head never sees it
+                    claim_midturn(m, text)                 # run as its own turn -> the hook must not re-tell it
+                if m is None or drop_if_deleted(tk, m):    # The owner deleted it while it waited: the head never sees it
                     continue
                 if text is MEDIA_MARK:
                     text = media_to_text(tk, m)
@@ -2165,7 +2165,7 @@ def _serve(tok):
 
 
 
-# Bursts (Rav 2026-11-01): "I should be able to forward messages without it stacking a crapton of queued messages. I like the
+# Bursts (The owner 2026-11-01): "I should be able to forward messages without it stacking a crapton of queued messages. I like the
 # instant speed when a single message is sent. However if another message comes in within half a second, it's probably a
 # multi part message, pause and wait for a full second for messages to stop coming." A lone message waits at most
 # BURST_GAP_S after it ARRIVED (usually already past by the time the worker picks it up). Plain text messages from the same
@@ -2214,7 +2214,7 @@ def _burst(tok, m, text, sleep=time.sleep, now=time.time, gone=None):
                     break
                 got.append(_q.popleft())
                 last = ts
-                if skip_if_delivered(tok, got[-1][0]):     # TIK-1421: already given to the turn it arrived in
+                if skip_if_delivered(tok, got[-1][0]):     # already given to the turn it arrived in
                     got.pop()
             more_possible = not _q
         if len(got) == 1 or not more_possible or now() >= stop_at:
@@ -2236,11 +2236,11 @@ def _burst(tok, m, text, sleep=time.sleep, now=time.time, gone=None):
                  _mt_parts=[qm.get("_mt") for qm, _ in keep[1:] if qm.get("_mt")])
     return first, burst_text([qt for _, qt in keep])
 
-# Lead-ins (Rav 2026-10-27): "FYI" then a forward arrive as TWO Telegram messages, and the head answered "FYI" alone.
+# Lead-ins (The owner 2026-10-27): "FYI" then a forward arrive as TWO Telegram messages, and the head answered "FYI" alone.
 # A short text that only makes sense with what comes next ("FYI", "fwd", "take a look at this", "from a teammate", "see
 # below", anything ending in ":") is HELD 2 s; the next message from him carries it as context. Nothing
 # follows -> it goes on alone, logged. Never dropped.
-LEAD_HOLD_S = 2.0                         # Rav: the comment and the forward are one button press; 2 s covers lag
+LEAD_HOLD_S = 2.0                         # The owner: the comment and the forward are one button press; 2 s covers lag
 _LEAD_RE = re.compile(
     r"^(fyi|fw|fwd|forward(ed|ing)?|see (this|below|next|the next)|look( at this)?|take a look( at (this|these|it))?|"
     r"check (this|these|it)( out)?|this|these|here|heads up|for context|context|re|from [\w .'-]{1,24}|"
@@ -2284,11 +2284,11 @@ def handle(m, tok, prep=None) -> bool:
     tid = m.get("message_thread_id")
     if tid is None or tid not in HEAD_THREADS.values():
         return False
-    if J_ONLY:                                 # TIK-1131: the topic's own system keeps everything but "/j ..."
+    if J_ONLY:                                 # the topic's own system keeps everything but "/j ..."
         cap = m.get("text") is None
         body = lane_body(m.get("caption") if cap else m.get("text"))
         if body is None and cap and tgapi.j_group(m.get("media_group_id")):
-            body = ""                          # a captionless photo of a "/j" album (Rav 2026-11-02): the head's too
+            body = ""                          # a captionless photo of a "/j" album (The owner 2026-11-02): the head's too
         if body is None:
             return False
         if uid not in HEAD_UIDS or HEAD_THREADS.get(uid) != tid or not _owner_dm(m, uid):
@@ -2301,7 +2301,7 @@ def handle(m, tok, prep=None) -> bool:
             tgapi._reply(tok, m, "Send /j and your message, e.g. /j what's waiting in my inbox?")
             return True
         m = dict(m, **({"caption": body} if cap else {"text": body}))
-    elif j_body(m.get("text")):                # "/j x" in a head's own topic is just "x" (Rav's habit; raw, the REPL
+    elif j_body(m.get("text")):                # "/j x" in a head's own topic is just "x" (the owner's habit; raw, the REPL
         m = dict(m, text=j_body(m["text"]))    # said "Unknown command: /j" and nothing came back, 2026-10-30)
     elif j_body(m.get("caption")):             # same for a photo's caption: raw, no turn ran and the lane waited (2026-11-04)
         m = dict(m, caption=j_body(m["caption"]))
@@ -2336,9 +2336,9 @@ def handle(m, tok, prep=None) -> bool:
         tgapi._log("head", event2="lead_in_joined", text=lead[:60])
     if ctx:
         m["_ctx"] = ctx
-    # TIK-1027: "look at this" as a reply to a video/photo/voice/file = that media, with his words as the caption
+    # "look at this" as a reply to a video/photo/voice/file = that media, with his words as the caption
     rt = m.get("reply_to_message") or {}
-    # ...but NOT when the media is the bot's OWN (Rav 2026-10-26: "This is great BTW!" as a reply to the 22 MB video
+    # ...but NOT when the media is the bot's OWN (The owner 2026-10-26: "This is great BTW!" as a reply to the 22 MB video
     # the agent had sent was turned into a re-download of that video, hit Telegram's 20 MB bot limit, HTTP 400, and his
     # words were dropped). The head made it and the reply context already names it: deliver his text as text.
     own_media = bool((rt.get("from") or {}).get("is_bot"))
@@ -2350,18 +2350,18 @@ def handle(m, tok, prep=None) -> bool:
         if not media_kind(m):
             tgapi._reply(tok, m, "That kind of message isn't supported here yet (text, photos, files and voice notes are).")
             return True
-        # Rav 2026-10-24 15:09: video/transcript processing must not hold up the conversation. Prepare the
+        # The owner 2026-10-24 15:09: video/transcript processing must not hold up the conversation. Prepare the
         # attachment in its own thread NOW; text keeps flowing; the prepared prompt joins the queue when ready.
         _react(tok, m, "queued")
         (prep or _start_prep)(tok, m)
         return True
     mt = {}
     # also while the worker is starting a turn (burst wait, submit): a forward sent right after its comment lands there
-    if (_state.get("running") or _state.get("picking")) and isinstance(text, str):   # seen at the next tool call (TIK-1421)
+    if (_state.get("running") or _state.get("picking")) and isinstance(text, str):   # seen at the next tool call
         key = _midturn_key()
         if note_midturn((ctx + "\n" if ctx else "") + text, key=key):
             mt = {"_mt": key}
-    _enqueue(tok, dict(m, _gone_check=True, **mt), (ctx + "\n\n" if ctx else "") + text)   # TIK-1100: plain text only (media is out of scope)
+    _enqueue(tok, dict(m, _gone_check=True, **mt), (ctx + "\n\n" if ctx else "") + text)   # plain text only (media is out of scope)
     return True
 
 
@@ -2382,7 +2382,7 @@ def _prep_media(tok, m, to_text=None, enqueue=None):
     except Exception as e:
         tgapi._log("head", event2="media_prep_fail", error=str(e)[:300])
         if (m.get("caption") or "").strip():
-            # the attachment failed, but his WORDS still reach the head (never drop what Rav typed), with the reason
+            # the attachment failed, but his WORDS still reach the head (never drop what the owner typed), with the reason
             ctx = m.get("_ctx") or ""
             enqueue(tok, m, (ctx + "\n\n" if ctx else "") + f"[his {media_kind(m) or 'attachment'} could not be "
                     f"downloaded: {e}]\n{m['caption']}")
@@ -2398,7 +2398,7 @@ def _prep_media(tok, m, to_text=None, enqueue=None):
         return
     if m.get("_ctx"):
         text = m["_ctx"] + "\n\n" + text
-    if m.get("media_group_id"):                  # Rav 2026-11-02: an album is ONE turn, not one per photo
+    if m.get("media_group_id"):                  # The owner 2026-11-02: an album is ONE turn, not one per photo
         _album_add(tok, m, text, enqueue)
         return
     if _state.get("running"):
@@ -2451,10 +2451,10 @@ def _start_prep(tok, m):
     threading.Thread(target=_prep_media, args=(tok, m), daemon=True, name="head-media-prep").start()
 
 
-# ---- Live mode (TIK-1025 step 2): the Mini App's Live tab spools push-to-talk clips + camera frames here ----
+# ---- Live mode: the Mini App's Live tab spools push-to-talk clips + camera frames here ----
 LIVE_SPOOL = os.path.join(STATE_DIR, "live_spool")
-# ---------------------------------------------------------------- /j relay (TIK-1083)
-# Rav types "/j <text>" to a lane bot (a product bot first). The bot's shared jrelay.submit drops one JSON job in RELAY_SPOOL;
+# ---------------------------------------------------------------- /j relay
+# The owner types "/j <text>" to a lane bot (a product bot first). The bot's shared jrelay.submit drops one JSON job in RELAY_SPOOL;
 # the main lane takes it as a turn whose Telegram side is THAT bot: its token, its chat, a reply to his /j message,
 # prefixed "the agent says:". The job carries no token: it is read from the bot's own .env at send time (jrelay.token_for).
 sys.path.insert(0, HERE)
@@ -2498,17 +2498,17 @@ def take_relay(tok, path, enqueue=None, call=None):
         return relay_button(job, call=call)
     if jrelay.is_stop(job["text"]):
         return relay_stop(job, call=call, spool=os.path.dirname(path))   # the spool this job came from
-    if job.get("media"):                         # "/j ..." as a photo/file caption (Rav 2026-10-30, a product bot)
+    if job.get("media"):                         # "/j ..." as a photo/file caption (The owner 2026-10-30, a product bot)
         job = dict(job, text=relay_media(job))
     m = {"from": {"id": job["uid"]}, "chat": {"id": job["chat_id"], "type": job.get("chat_type", "private")},
          "message_id": job.get("message_id"), "text": job["text"], "_relay": {"origin": job["origin"]}}
     tgapi._log("head", event2="relay_in", origin=job["origin"], chars=len(job["text"]))
-    try:                                         # the lab chat history gets Rav's side too (tg-gateway never sees it)
+    try:                                         # the lab chat history gets the owner's side too (tg-gateway never sees it)
         chat_ledger.record_in(m, job["text"], job["origin"], (jrelay.ORIGINS.get(job["origin"]) or {}).get("label"))
     except Exception as e:
         tgapi._log("head", event2="ledger_in_fail", origin=job["origin"], error=str(e)[:150])
     prompt = jrelay.prompt_for(job)
-    if _state.get("running"):                    # TIK-1421: a /j message mid-turn reaches the running turn too
+    if _state.get("running"):                    # a /j message mid-turn reaches the running turn too
         key = _midturn_key()
         if note_midturn(prompt, key=key):
             m["_mt"] = key
@@ -2537,7 +2537,7 @@ def relay_button(job, call=None, press=None):
 
 
 def relay_stop(job, call=None, spool=None, reply=None):
-    """Rav's "/j stop" (TIK-1083, 2026-10-29): what /stop does in their main head thread, for THIS lane: Escape into
+    """the owner's "/j stop" (2026-10-29): what /stop does in their main head thread, for THIS lane: Escape into
     the head's REPL + the LaneStop marker, then every message still waiting for this origin is dropped (queued turns
     and unread spool files), and the bot chat hears how many. The job already passed jrelay's gate in take()."""
     call = call or bridge
@@ -2579,10 +2579,10 @@ def relay_stop(job, call=None, spool=None, reply=None):
 
 _live = {"thread": None}
 
-# ---------------------------------------------------------------- head -> head tasks (TIK-1082)
-# Rav 2026-10-27: "Can you pass tasks and invoke TechSup too?" One head drops a job in the other lane's TASK_SPOOL
+# ---------------------------------------------------------------- head -> head tasks
+# The owner 2026-10-27: "Can you pass tasks and invoke TechSup too?" One head drops a job in the other lane's TASK_SPOOL
 # (claude-head/tg/handoff.py); the gateway posts it VISIBLY in that lane's thread ("📋 Task from ...") and queues it
-# there as a turn, so Rav sees every handoff and the answer threads under it.
+# there as a turn, so the owner sees every handoff and the answer threads under it.
 TASK_SPOOL = os.path.join(STATE_DIR, "task_spool")
 LANE_NAMES = {"main": config.AGENT_NAME}
 
@@ -2597,7 +2597,7 @@ def take_task(tok, path, enqueue=None):
         os.remove(taken)
     uid = next(iter(HEAD_UIDS))
     text, frm = str(job.get("text") or "").strip(), str(job.get("from") or "?")
-    # TIK-1135: a /j bot lane has no thread in the main bot's DM; its page goes to Rav's chat with ITS bot instead,
+    # a /j bot lane has no thread in the main bot's DM; its page goes to the owner's chat with ITS bot instead,
     # and the turn is a relay turn (_relay origin), so the reply comes back through that bot like a /j answer.
     bot = HEAD_THREADS.get(uid) is None and _LANE in jrelay.ORIGINS
     if not text or (HEAD_THREADS.get(uid) is None and not bot):
@@ -2645,7 +2645,7 @@ def live_prompt(transcript, frames, sheet=None, hold_s=None):
     else:
         head = f"[Live mode, from the Mini App camera] {OWNER} said: {said}\n"
     if sheet:
-        # TIK-1025 house tour: one image covers the WHOLE hold, so one Read lines up with everything he said
+        # one image covers the WHOLE hold, so one Read lines up with everything he said
         # 19:56: every path in a prompt becomes an attached image in the REPL; 21 of them overloaded the turn and
         # wrapped the input box. So ONE image (the sheet); the single frames are named by folder, not path.
         folder = os.path.dirname(frames[0]) if frames else "?"
@@ -2670,7 +2670,7 @@ def take_live(tok, path, to_text=None):
         tgapi._log("head", event2="live_refused", uid=uid)
         return False
     m = {"from": {"id": uid}, "chat": {"id": uid}, "message_thread_id": HEAD_THREADS[uid]}
-    # an End-turn job arrives already transcribed (each hold heard the moment it was released, Rav 20:12)
+    # an End-turn job arrives already transcribed (each hold heard the moment it was released, the owner 20:12)
     tr = job.get("transcript") or to_text(job["audio"])
     if not tr or not tr.strip():
         tgapi._log("head", event2="live_unheard", audio=job["audio"])
@@ -2678,7 +2678,7 @@ def take_live(tok, path, to_text=None):
         live_status("unheard")
         return False
     live_status("heard", tr.strip())
-    # 21:05: a Telegram TLS timeout on THIS post dropped Rav's whole turn (the job was already consumed). The heard
+    # 21:05: a Telegram TLS timeout on THIS post dropped the owner's whole turn (the job was already consumed). The heard
     # line is a courtesy; the turn is not. A failed post is logged and the turn still goes to the head.
     try:
         sent = tgapi._api(tok, "sendMessage", chat_id=uid, message_thread_id=HEAD_THREADS[uid],
@@ -2686,7 +2686,7 @@ def take_live(tok, path, to_text=None):
         m["message_id"] = sent["result"]["message_id"]
     except Exception as e:
         tgapi._log("head", event2="live_heard_post_fail", error=str(e)[:200])
-    m["_from_voice"] = True                       # spoken in, so the answer is spoken back (TIK-1019 B)
+    m["_from_voice"] = True                       # spoken in, so the answer is spoken back
     m["_live"] = True                             # ...out of the Mini App's speaker while Live is open
     tgapi._log("head", event2="live_in", frames=len(job.get("frames") or []), audio=job["audio"])
     _enqueue(tok, m, live_prompt(tr, job.get("frames") or [], job.get("sheet"), job.get("hold_s")))
@@ -2715,7 +2715,7 @@ def _miniapp_post(path, body):
 
 
 def live_status(state, text="", post=None):
-    """Rav 18:35: 'there was no indicator that anything was happening after I let go'. Tell the open Live page
+    """The owner 18:35: 'there was no indicator that anything was happening after I let go'. Tell the open Live page
     where its clip is: heard (with the words) -> thinking; or unheard. Best effort, logged, never blocks."""
     try:
         (post or _miniapp_post)("/api/push-live/rav", {"state": state, "text": text[:300]})
@@ -2737,10 +2737,10 @@ def live_speak(text, post=None):
         return False
 
 
-# TIK-1028 (main head, 2026-10-25): a turn the HEAD starts itself (a background job finishing, a CronCreate reminder) answered
-# into the void: head_lane only relayed turns that Rav's message started. Evidence: the Grok edit finished 04:40, the head woke
+# (main head, 2026-10-25): a turn the HEAD starts itself (a background job finishing, a CronCreate reminder) answered
+# into the void: head_lane only relayed turns that the owner's message started. Evidence: the Grok edit finished 04:40, the head woke
 # and wrote its summary, nothing reached Telegram until 05:22. While the lane is idle, any Stop event is such a turn: its final
-# message goes to the thread, marked so Rav can tell it from an answer to him.
+# message goes to the thread, marked so the owner can tell it from an answer to him.
 FOLLOWUP_OFF = os.path.join(STATE_DIR, "followup.off")      # touch to switch the relay off
 FOLLOWUP_TAG = "⏰ follow-up"
 
@@ -2766,7 +2766,7 @@ def relay_followups(tok, read=read_events, post=None, send_file=None):
         if r.get("event") != "Stop":
             continue
         body = ((r.get("data") or {}).get("last_assistant_message") or "").strip()
-        if not body or "headsafe-probe-" in body:       # headsafe.py's liveness probe (TIK-1005) is answered in the REPL, not in the thread
+        if not body or "headsafe-probe-" in body:       # headsafe.py's liveness probe is answered in the REPL, not in the thread
             continue
         body, files = media_lines(body)                 # 2026-12-02: MEDIA: lines go out as files here too, not as text
         for uid, tid in HEAD_THREADS.items():
@@ -2785,7 +2785,7 @@ def relay_followups(tok, read=read_events, post=None, send_file=None):
 
 
 def _take_lives(lane, tok):
-    """Every Live job in this lane's spool -> that lane's turn (the Mini App's head picker, Rav 2026-10-30)."""
+    """Every Live job in this lane's spool -> that lane's turn (the Mini App's head picker, the owner 2026-10-30)."""
     try:
         names = sorted(n for n in os.listdir(lane.LIVE_SPOOL) if n.endswith(".json"))
     except FileNotFoundError:
@@ -2805,14 +2805,14 @@ def _live_loop(tok, sleep=time.sleep):
                 _take_lives(lane, tok)
         for lane in [sys.modules[__name__]] + (list(globals().get("OTHERS", [])) if _LANE == "main" else []):
             try:
-                lane.relay_followups(tok)           # TIK-1028: a turn the head started itself still reaches the thread
+                lane.relay_followups(tok)           # a turn the head started itself still reaches the thread
             except Exception as e:
                 tgapi._log("head", event2="followup_loop_fail", lane=getattr(lane, "_LANE", "?"), error=str(e)[:200])
         if _LANE == "main":
             for lane in [sys.modules[__name__]] + list(globals().get("OTHERS", [])):
                 _take_tasks(lane, tok)
-                # /j relay jobs (TIK-1083): each origin's jobs land in ITS lane's spool (jrelay.spool_for) and run
-                # as that lane's turn, so product-bot conversation never mixes into the main head (Rav 2026-10-27)
+                # /j relay jobs: each origin's jobs land in ITS lane's spool (jrelay.spool_for) and run
+                # as that lane's turn, so product-bot conversation never mixes into the main head (The owner 2026-10-27)
                 try:
                     rnames = sorted(n for n in os.listdir(lane.RELAY_SPOOL) if n.endswith(".json"))
                 except FileNotFoundError:
@@ -2838,7 +2838,7 @@ def start_live(tok):
 
 def _enqueue(tok, m, text):
     if m.get("_gone_check"):
-        m["_q_ts"] = time.time()               # TIK-1100: when it started waiting
+        m["_q_ts"] = time.time()               # when it started waiting
     with _qlock:
         _q.append((m, text))
         depth = len(_q)
@@ -2857,7 +2857,7 @@ def _enqueue(tok, m, text):
         tgapi._reply(tok, m, f"⏳ Queued ({depth} in line).")
 
 
-# ---------------------------------------------------------------- more head threads (TIK-1082)
+# ---------------------------------------------------------------- more head threads
 LANES_FILE = os.path.join(BASE_DIR, "lanes.json")      # ["techsup", ...]: the extra head lanes to load
 
 
@@ -2888,7 +2888,7 @@ if _LANE == "main":
         tgapi._log("head", event2="lane_load_fail", error=str(e)[:200])
     _own = {"handle": handle, "on_button": on_button, "on_reaction": on_reaction, "on_edit": on_edit}
 
-    # TIK-1133: Rav makes a new topic in his DM with the bot -> it gets its own head, built by new_lane.py (Rav
+    # The owner makes a new topic in his DM with the bot -> it gets its own head, built by new_lane.py (The owner
     # 2026-10-30: "an automation to create ones if/when I start a new thread ... That would make that a CDT replacement")
     NEW_LANE = os.path.join(HERE, "new_lane.py")
 
@@ -2938,7 +2938,7 @@ if _LANE == "main":
     _BUILDING = set()
 
     def topic_created(m, tok, start=None):
-        """A new topic: Rav's, in his own DM -> build its head in the background and return True.
+        """A new topic: the owner's, in his own DM -> build its head in the background and return True.
         Anyone else, any other chat, a topic a head already answers: False / untouched (the gateway goes on)."""
         t = m.get("forum_topic_created")
         if not t:
@@ -2957,7 +2957,7 @@ if _LANE == "main":
             build_lane, tok, uid, tid, str(t.get("name") or "topic"))
         return True
 
-    # /deletethread (Rav 2026-10-30): "the whole thing gets removed from TG. The history stays/gets archived.
+    # /deletethread (The owner 2026-10-30): "the whole thing gets removed from TG. The history stays/gets archived.
     # Whatever memories and lessons stay in RAG." Telegram sends no update when a topic is deleted in a private chat
     # (Bot API: only forum_topic_created/edited/closed/reopened; closeForumTopic is supergroup-only), so the
     # command is the one way in. Only a lane new_lane.py built; Yes/No first; new_lane.py remove does the disk side
@@ -2997,7 +2997,7 @@ if _LANE == "main":
         return True
 
     def delete_thread_button(cq, data, tok, run=None, api=None, start=None):
-        """hd:dt:y|n:<lane>:<tid>. Rav only, his DM only. Yes -> remove in a worker, then drop + delete the topic."""
+        """hd:dt:y|n:<lane>:<tid>. The owner only, his DM only. Yes -> remove in a worker, then drop + delete the topic."""
         api = api or tgapi._api
         uid, msg = (cq.get("from") or {}).get("id"), cq.get("message") or {}
         parts = data.split(":")
@@ -3057,13 +3057,13 @@ if _LANE == "main":
                  f"({str(e)[:120]}). Delete it by hand; nothing answers there now.", home)
         return res
 
-    # TIK-1454 (Rav 2026-11-03): a topic rename reaches the head's title at once; the internal name moves only on
+    # (The owner 2026-11-03): a topic rename reaches the head's title at once; the internal name moves only on
     # /renamehead, because that stops and restarts the head.
     _RH = re.compile(r"^/renamehead(?:@\w+)?(?:\s+(.+?))?\s*$", re.I | re.S)
     _RENAMING = set()
 
     def _rav_lane(m):
-        """Rav in his own DM, in a topic with a lane -> that lane module, else None."""
+        """The owner in his own DM, in a topic with a lane -> that lane module, else None."""
         uid, chat, tid = (m.get("from") or {}).get("id"), m.get("chat") or {}, m.get("message_thread_id")
         if uid not in HEAD_UIDS or tid is None or chat.get("type") != "private" or chat.get("id") != uid:
             return None

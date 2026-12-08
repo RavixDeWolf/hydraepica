@@ -1,4 +1,4 @@
-"""bg.py - run a long job so Rav can see it, without anyone remembering to (Rav 2026-10-27: "make that more automatic").
+"""bg.py - run a long job so the owner can see it, without anyone remembering to (The owner 2026-10-27: "make that more automatic").
 
   python3 bg.py --kind video --name spider-avatar -- COMMAND ARGS...
   python3 bg.py --watch TASK.output --name "..." --kind video     follow a job already running (the head hook does this
@@ -72,7 +72,7 @@ def typical(name):
     if ds:
         return statistics.median(ds[-9:])
     # no run with this exact name (the hook names a job by its free-text description): use the time the name itself
-    # gives ("~55 min", "about 50 minutes", "(~2h)") (Rav 2026-10-30: "We've done several of these by now... No eta?")
+    # gives ("~55 min", "about 50 minutes", "(~2h)") (The owner 2026-10-30: "We've done several of these by now... No eta?")
     m = re.search(r"(?:~|about |approx\.? )\s*(\d+(?:\.\d+)?)\s*(h|hours?|m|min|mins|minutes?)\b", name, re.I)
     if m:
         return float(m.group(1)) * (3600 if m.group(2).lower().startswith("h") else 60)
@@ -119,7 +119,7 @@ def _monitor(kind, name, events, call=None, tick=20.0, beat=4.0, cmd=None, t_sta
             pct = min(97, el / est * 100); left = max(est - el, 0)
         else:
             pct, left = "busy", None                # no progress, no history: say so, never a frozen 0%
-        eta = fmt(left) if left is not None else ""   # countdown, re-measured every redraw (Rav 2026-11-02)
+        eta = fmt(left) if left is not None else ""   # countdown, re-measured every redraw (The owner 2026-11-02)
         label = f"{fmt(el)} · {name}" if left is None else name   # elapsed first: the pin preview cuts the end off
         try:
             tg.run(["progress", key, pct if pct == "busy" else str(int(pct)), label, eta], call=call)

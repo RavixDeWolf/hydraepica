@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""render.py - turn a diagram, page or markdown into a PNG the Telegram lane can send (TIK-0361).
+"""render.py - turn a diagram, page or markdown into a PNG the Telegram lane can send (ticket 361).
 
-Rav 2026-10-24: diagrams and charts arrive as PNG in the chat. Usage (prints the PNG path on success):
+The owner 2026-10-24: diagrams and charts arrive as PNG in the chat. Usage (prints the PNG path on success):
   render.py mermaid FILE|-  [-o out.png] [--width 1200]   a mermaid diagram (mermaid 11.12, vendored, offline)
   render.py html    FILE|-  [-o out.png] [--width 1080]   a full HTML page, full-height screenshot
   render.py md      FILE|-  [-o out.png] [--width 900]    markdown (big tables, notes) as a styled page
