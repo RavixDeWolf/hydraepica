@@ -3,6 +3,19 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-08 (evening)
+
+Long-term memory, the fourth item from the beta tester's feedback. (commit SHA)
+
+- **Memory every head can search.** A new hub tool, `memory`: remember a note, search, see recent notes, forget
+  one. Keyword search works with no setup. Add a small embeddings model (Ollama's `nomic-embed-text` runs on a CPU)
+  and search also finds notes by meaning: tested with a real model, "printer needs ink" found "the laser is out of
+  toner". If that model is down, search says so and falls back to keywords.
+- **Your markdown notes too.** List folders under `[memory]` (Claude Code's own memory folder is a good one) and
+  `reindex` makes them searchable; changed files are re-read and deleted ones drop out.
+- **A `memory` skill** tells heads to search before saying they don't know, what is worth remembering, and never to
+  store secrets. `docs/memory.md` covers setup.
+
 ## 2026-12-08 (later)
 
 Integrations, also asked for by the beta tester. (commit 491e60d)

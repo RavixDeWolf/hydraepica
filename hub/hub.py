@@ -18,10 +18,11 @@ from mcp.types import ToolAnnotations  # noqa: E402
 
 import exec_tool  # noqa: E402
 import mail_tool  # noqa: E402
+import memory as memory_mod  # noqa: E402
 import senses as senses_mod  # noqa: E402
 import tickets as tickets_mod  # noqa: E402
 
-hub = MCPServer(name="hub", instructions="Shared status (tickets), remote commands (exec), cameras (senses) and mail "
+hub = MCPServer(name="hub", instructions="Shared status (tickets), remote commands (exec), cameras (senses), memory and mail "
                 "for the harness heads. Every call is audited to the calling head.")
 
 
@@ -66,6 +67,26 @@ def senses(action: str, camera: str = "", lines: int = 20) -> dict:
             return senses_mod.room(lines)
         return {"error": "action must be cameras | look | room"}
     except senses_mod.SenseError as e:
+        return {"error": str(e)}
+
+
+@hub.tool(description="Long-term memory shared by every head. action: remember (text, tags) | search (query) | "
+          "recent | forget (id) | reindex (re-read the markdown folders in [memory]). Search before saying you "
+          "don't know something the owner told you before; remember facts worth keeping, one per note.")
+def memory(action: str, text: str = "", tags: str = "", query: str = "", id: int = 0, n: int = 8) -> dict:  # noqa: A002
+    try:
+        if action == "remember":
+            return memory_mod.remember(text, tags)
+        if action == "search":
+            return memory_mod.search(query, n)
+        if action == "recent":
+            return {"notes": memory_mod.recent(n)}
+        if action == "forget":
+            return memory_mod.forget(id)
+        if action == "reindex":
+            return memory_mod.reindex()
+        return {"error": "action must be remember | search | recent | forget | reindex"}
+    except memory_mod.MemoryError_ as e:
         return {"error": str(e)}
 
 
