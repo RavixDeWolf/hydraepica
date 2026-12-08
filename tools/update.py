@@ -182,9 +182,11 @@ def main(argv=None):
         heads = running_heads()
         for u in ("harness-stage", "harness-gateway"):
             r = subprocess.run(SYSTEMCTL + ["restart", u], capture_output=True, text=True)
+            need = need or r.returncode != 0
             say("OK" if r.returncode == 0 else "FIX", f"restart {u}", (r.stderr or "").strip())
         for h in heads:
             r = subprocess.run(SYSTEMCTL + ["reload", h], capture_output=True, text=True)
+            need = need or r.returncode != 0
             say("OK" if r.returncode == 0 else "FIX", f"reload {h} (same conversation)", (r.stderr or "").strip())
     elif old != new:
         say("NOTE", "the services still run the old code",
