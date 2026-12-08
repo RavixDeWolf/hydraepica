@@ -63,3 +63,5 @@ the web version from this file.
 ## Setting up
 
 - **Setup check** (2026-12-07): `tools/preflight.py` checks the token, topics, users, Claude Code, services and lingering on a new machine, and can turn topics on.
+- **Updates** (2026-12-08): `tools/update.py` pulls, shows what's new, checks and (with `--apply`) installs and restarts; your edits are never overwritten (docs/updating.md).
+- **An identity guide** (2026-12-08): name, voice and rules for your agent, with a full example (docs/identity.md).
