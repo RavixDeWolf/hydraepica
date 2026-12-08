@@ -140,7 +140,7 @@ class Transport(unittest.TestCase):
             jr.submit("shop", msg(uid=STRANGER), "hi", ssh=["ssh", "x"], run=lambda *a, **k: self.fail("sent"))
 
     def test_media_rides_along(self):
-        """the owner 2026-10-30: a photo captioned "/j ..." through Shop lost its picture. Only a file_id travels."""
+        """The owner 2026-10-30: a photo captioned "/j ..." through Shop lost its picture. Only a file_id travels."""
         import io, contextlib
         m = msg(text=None); m["caption"] = "/j look"
         m["photo"] = [{"file_id": "small"}, {"file_id": "BIG", "width": 900}]
@@ -264,7 +264,7 @@ class Transport(unittest.TestCase):
 
 
 class Button(unittest.TestCase):
-    """the owner 2026-11-05: the Desk "Yes" button did nothing; the bot dropped every press."""
+    """The owner 2026-11-05: the Desk "Yes" button did nothing; the bot dropped every press."""
     def setUp(self):                              # own log: the Gate tests read the shared one's tail
         self._log, jr.LOG = jr.LOG, os.path.join(tempfile.mkdtemp(), "relay.log")
 

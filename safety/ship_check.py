@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ship_check.py - mechanical pre-ship checks for anything that CATCHES, SURFACES or GATES.
 
-WHY THIS EXISTS (2026-10-02 AIR pager). I shipped a pager whose first live test sent
+WHY THIS EXISTS (2026-10-02, AIR pager). I shipped a pager whose first live test sent
 nothing, whose first regression test could not see its own bug, whose tests wrote into live
 state, and whose running process still held the old code. Every one of those already had a
 written memory. Memories are advisory and I did not consult them while building; a script that

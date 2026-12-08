@@ -9,7 +9,7 @@ import ship_check as S
 
 TMP = Path(tempfile.mkdtemp(prefix="shipcheck_t_"))
 import atexit, shutil
-def _cleanup_tmp():   # family: shipcheck_t_ dirs piled up in /tmp. Keep the fixtures only when a test FAILED (to debug), and say so.
+def _cleanup_tmp():   # shipcheck_t_ dirs piled up in /tmp. Keep the fixtures only when a test FAILED (to debug), and say so.
     if FAILED: print(f"[test_ship_check] {len(FAILED)} failure(s): fixtures kept at {TMP}", file=sys.stderr)
     else: shutil.rmtree(TMP, ignore_errors=True)
 atexit.register(_cleanup_tmp)

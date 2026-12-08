@@ -1,6 +1,6 @@
-"""chat_ledger.py - the Telegram side of the lab chat history (chat_log in the v4 chat_history.db)..
+"""chat_ledger.py - the Telegram side of the lab chat history (chat_log in the v4 chat_history.db).
 
-the owner 2026-10-24 16:45: "we need to keep track of transcripts and chat history for the heads, and we already
+The owner 2026-10-24 16:45: "we need to keep track of transcripts and chat history for the heads, and we already
 have this right? That just becomes another entry into that same system."
 
 So this adds to the SAME table, never a new store. tg-gateway already inserted one row per inbound update
@@ -135,7 +135,7 @@ def record_update(m, update_id, db=None):
 
 def record_in(m, text, origin, label=None, db=None, now=None):
     """the owner's /j message to another lab bot (a product bot, the ticket system...): tg-gateway never sees those updates (the lane bot
-    polls them), so the head lane writes the row when it takes the job. the owner 2026-10-30: "Are all the chat transcripts
+    polls them), so the head lane writes the row when it takes the job. The owner 2026-10-30: "Are all the chat transcripts
     from all the heads being saved in the chat history log/timeline?" -> they are now. Idempotent per message."""
     chat_id = (m.get("chat") or {}).get("id")
     sid = f"tgj_{origin}_{chat_id}_{m.get('message_id')}"
@@ -236,7 +236,7 @@ def record_sent_edit(chat_id, message_id, new_text, db=None, now=None, bot_id=No
 
 
 def record_edit(chat_id, message_id, tg_thread, new_text, db=None, now=None):
-    """the owner edited a message: the row's content becomes the new text; the old one is kept in extra.edits."""
+    """The owner edited a message: the row's content becomes the new text; the old one is kept in extra.edits."""
     c = _conn(db)
     try:
         for rid, content, extra in c.execute("SELECT id, content, extra FROM chat_log WHERE source='telegram' AND extra LIKE ?",
@@ -253,7 +253,7 @@ def record_edit(chat_id, message_id, tg_thread, new_text, db=None, now=None):
 
 
 def record_dropped(chat_id, message_id, tg_thread, head, age_s, db=None, now=None):
-    """ the owner deleted this message while it was still queued, so the head never saw it. The row stays (the lab history
+    """The owner deleted this message while it was still queued, so the head never saw it. The row stays (the lab history
     records that he wrote it) and says so in extra.dropped_deleted: which head, how long it had waited."""
     c = _conn(db)
     try:

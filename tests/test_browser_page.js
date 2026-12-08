@@ -1,4 +1,4 @@
-// slices 2/3 page logic, run against the REAL index.html functions with a stub DOM. node test_browser_page.js
+// page logic, run against the REAL index.html functions with a stub DOM. node test_browser_page.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "harness", "stage", "index.html"), "utf8");
 const grab = (name) => {                      // the source of one top-level function (or a block starting at `let`) by brace matching

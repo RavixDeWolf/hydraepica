@@ -107,7 +107,7 @@ class Tool(unittest.TestCase):
 
 
 class UploadActionTest(unittest.TestCase):
-    """the owner 2026-10-26: a lagging photo looked missing. Media sends show 'sending photo...' while uploading."""
+    """The owner 2026-10-26: a lagging photo looked missing. Media sends show 'sending photo...' while uploading."""
 
     def test_photo_send_shows_upload_photo_first(self):
         import time
@@ -131,7 +131,7 @@ class UploadActionTest(unittest.TestCase):
 
 
 class ProgressTest(unittest.TestCase):
-    """the owner 2026-10-26: one small progress message, edited in place, deleted when done, never wider than a phone."""
+    """The owner 2026-10-26: one small progress message, edited in place, deleted when done, never wider than a phone."""
 
     def setUp(self):
         import tempfile
@@ -239,7 +239,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(sorted(k for k in json.load(open(self.f)) if not k.startswith("_")), ["k%d" % i for i in range(6)])
 
     def test_pin_names_the_thread(self):
-        """a pin without message_thread_id is chat-wide and never shows in the thread (the owner saw no pin, 2026-10-27)"""
+        """a pin without message_thread_id is chat-wide and never shows in the thread (The owner saw no pin, 2026-10-27)"""
         calls = []
         def call(m, kw):
             calls.append((m, kw)); return {"ok": True, "result": {"message_id": 78}}

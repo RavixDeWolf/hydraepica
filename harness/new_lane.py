@@ -2,7 +2,7 @@
 """new_lane.py - build a Claude Code head lane for one of the owner's Telegram topics.
 
 The one way a topic lane is made, by hand or by the gateway when the owner creates a new topic (head_lane.topic_created).
-Every step the hand-built lanes taught us (/1126/1129/1131), in order:
+Every step the hand-built lanes taught us, in order:
   1. lane name: slug of the topic title, collision-safe (never an existing lane, folder or unit)
   2. <work_root>/<lane>/.claude/settings.json copied from the template BEFORE the head first starts
      (without it the head fires no hook events and its replies never reach Telegram - the sec lane, 2026-10-29)
@@ -330,7 +330,7 @@ def register(lane):
     log("registered", lane=lane)
 
 
-# ---------------------------------------------------------------- remove: the inverse (the owner 2026-10-30, /deletethread)
+# ---------------------------------------------------------------- remove: the inverse (The owner 2026-10-30, /deletethread)
 # "the whole thing gets removed from TG. The history stays/gets archived. Whatever memories and lessons stay in RAG."
 # Nothing is deleted on disk: the head's folder, state dir and Claude transcripts MOVE into the archive tier with a
 # manifest, and its transcripts are written out as markdown there, which any search index
@@ -475,7 +475,7 @@ def remove(lane, tid=None, sh=_sh, now=time.time):
         return {"ok": False, "lane": lane, "step": step, "why": f"{type(e).__name__}: {e}"[:300]}
 
 
-# ---------------------------------------------------------------- retitle + rename in place (the owner 2026-11-03)
+# ---------------------------------------------------------------- retitle + rename in place (The owner 2026-11-03)
 # retitle: only the title the head is told about. rename: the internal name too, keeping the head's conversation.
 
 def retitle(lane, title):

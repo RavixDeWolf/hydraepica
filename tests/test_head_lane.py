@@ -1,4 +1,4 @@
-"""Tests for head_lane. Run: python3 tests/test_head_lane.py"""
+"""Tests for head_lane (ticket 361). Run: python3 tests/test_head_lane.py"""
 import _harness_env  # noqa: F401  throwaway config + state (must be first)
 import _tmpguard  # noqa: F401  all temp dirs of this suite land under ONE per-run root removed at exit (must stay the first import)
 import os
@@ -20,7 +20,7 @@ _LIVE_HEADS = os.path.expanduser(os.environ.get("HARNESS_LIVE_STATE", "~/.local/
 _real_connect = _socket.socket.connect
 def _guarded_connect(self, addr):   # noqa: E302
     if isinstance(addr, (str, bytes)) and os.fsdecode(addr).startswith(_LIVE_HEADS):
-        raise PermissionError(" the test suite must not connect to a live head socket: %r" % (addr,))
+        raise PermissionError("the test suite must not connect to a live head socket: %r" % (addr,))
     return _real_connect(self, addr)
 _socket.socket.connect = _guarded_connect
 _TMP = tempfile.mkdtemp(prefix="headlane_test_")
@@ -30,7 +30,7 @@ hl.REACTIONS, hl.REACTIONS_OFF = os.path.join(_TMP, "reactions.jsonl"), os.path.
 hl.UNDELIVERED, hl.MIDTURN = os.path.join(_TMP, "undelivered.json"), os.path.join(_TMP, "midturn.jsonl")
 hl.TURNS, hl.OPEN_THOUGHTS = os.path.join(_TMP, "turns.json"), os.path.join(_TMP, "thoughts_open.json")
 # /stop tests wrote LaneStop into the LIVE events.jsonl ~1/s during every ship_check, and each one
-# ended the owner's real turn as "Stopped" (16:00 plant video, 16:09 "look at a ticket"). The event log is temp too.
+# ended the owner's real turn as "Stopped" (16:00 plant video). The event log is temp too.
 _LIVE_EVENTS = hl.EVENTS
 hl.EVENTS, hl.LIVE_SPOOL = os.path.join(_TMP, "events.jsonl"), os.path.join(_TMP, "live_spool")
 hl.EDITS = os.path.join(_TMP, "edits.json")          # every turn test reads + clears it: never the live one
@@ -74,9 +74,9 @@ OWNER, USER_B, USER_C = 111111111, 222222222, 333333333
 PANE = """ ▐▛███▛█   Claude Code v2.1.310
 ▝▜██████▀  Opus 5.5 · Claude Max
 ❯ Test from the laptop thread: in one short line, say who you are, which machine you are on, and run tickets get
-  to tell me its title.
+  ticket 361 to tell me its title.
   Called hub
-● I'm Atlas, running as the main head (Claude Code in tmux on the home server), and is titled "EPIC: headless
+● I'm Atlas, running as the main head (Claude Code in tmux on the home server), and ticket 361 is titled "EPIC: headless
   head — Claude Code REPL + multi-provider gate + fal media pipelines + voice/Telegram I/O".
 ✻ Crunched for 9s · done 12:20 AM
                                                                                                     ◐ medium · /effort
@@ -93,7 +93,7 @@ class Extract(unittest.TestCase):
         self.assertIn("voice/Telegram I/O", r)
         self.assertNotIn("Called hub", r)
         self.assertNotIn("Crunched", r)
-        self.assertNotIn(" to tell me its title", r)    # the question's wrapped line is not the answer
+        self.assertNotIn("ticket 361 to tell me its title", r)    # the question's wrapped line is not the answer
 
     def test_only_the_last_turn(self):
         older = ["❯ first question", "● first answer", "✻ Done", "────────────────"]
@@ -225,7 +225,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(len(hl._q), 1)
 
     def test_second_thread_has_its_own_head(self):
-        """ a message in TechSup lands in the techsup lane's queue, never in Atlas's."""
+        """a message in TechSup lands in the techsup lane's queue, never in Atlas's."""
         ts = hl._load_lane("techsup_test")
         self.assertTrue(ts.STATE_DIR.endswith("/techsup_test"))
         self.assertTrue(ts.SOCK.startswith(ts.STATE_DIR))
@@ -234,9 +234,9 @@ class Gate(unittest.TestCase):
         ts._state["worker"] = object()
         hl.OTHERS.append(ts)
         try:
-            self.assertTrue(hl.handle(self.msg(tid=888, text="work"), "t"))
+            self.assertTrue(hl.handle(self.msg(tid=888, text="work item 1"), "t"))
             self.assertTrue(hl.handle(self.msg(tid=777, text="hello hb"), "t"))
-            self.assertEqual([t for _, t in ts._q], ["work"])
+            self.assertEqual([t for _, t in ts._q], ["work item 1"])
             self.assertEqual([t for _, t in hl._q], ["hello hb"])
             self.assertFalse(hl.handle(self.msg(tid=999), "t"))        # an unknown topic is still not ours
         finally:
@@ -287,7 +287,7 @@ class Gate(unittest.TestCase):
         self.assertIsNotNone(ns.on_edit(edit("/j what's on the list?")))
 
     def test_j_only_lane_takes_only_slash_j(self):
-        """ the mail head shares the owner's Email topic with the email bot: only "/j ..." is the head's."""
+        """the mail head shares the owner's Email topic with the email bot: only "/j ..." is the head's."""
         self.assertEqual(hl.j_body("/j check my inbox"), "check my inbox")
         self.assertEqual(hl.j_body("/J@AtlasBot  hi"), "hi")
         self.assertEqual(hl.j_body("/j"), "")
@@ -334,7 +334,7 @@ class Gate(unittest.TestCase):
             ms._q.clear()
 
     def test_live_head_socket_cannot_be_connected(self):
-        """ independent of any path helper, a connect to a live head socket is refused."""
+        """independent of any path helper, a connect to a live head socket is refused."""
         s = _socket.socket(_socket.AF_UNIX)
         try:
             with self.assertRaises(PermissionError):
@@ -343,7 +343,7 @@ class Gate(unittest.TestCase):
             s.close()
 
     def test_mail_lane_helper_leaves_no_live_path(self):
-        """ this suite's mail lane must have no path under the real <state_dir>."""
+        """this suite's mail lane must have no path under the real <state_dir>."""
         base = _LIVE_HEADS.rstrip(os.sep)
         for name in ("mail", "notes"):
             ms = _mail_lane(name)
@@ -378,7 +378,7 @@ class Gate(unittest.TestCase):
         self.assertTrue(posts and posts[-1]["message_thread_id"] == 888 and "📋 Task from Atlas" in posts[-1]["text"])
 
     def test_task_page_to_a_bot_lane_goes_to_its_own_bot_chat(self):
-        """ /j bot lanes have no thread in the main bot; the page goes to the owner's chat with that lane's bot."""
+        """/j bot lanes have no thread in the main bot; the page goes to the owner's chat with that lane's bot."""
         import tempfile as _tf
         bl = hl._load_lane("crm")
         bl.HEAD_THREADS.pop(OWNER, None)
@@ -662,7 +662,7 @@ class Turn(unittest.TestCase):
         self.assertIn({"t": "key", "key": "Escape"}, calls)
 
     def test_typed_yes_with_the_box_gone_is_a_plain_message(self):
-        """ the state word said prompt but the pane has no box: 'yes' is sent as text, no key, nothing stuck."""
+        """the state word said prompt but the pane has no box: 'yes' is sent as text, no key, nothing stuck."""
         hl._state["waiting_permission"] = True
         _, calls = self.run_turn("yes", [[ev("Stop", last_assistant_message="ok")]], states=("permission_prompt", "busy"),
                                  pane=["● done", "❯ ", "  ⏵⏵ auto mode on (shift+tab to cycle)"])
@@ -671,7 +671,7 @@ class Turn(unittest.TestCase):
         self.assertFalse(hl._state["waiting_permission"])
 
     def test_same_box_gets_one_card(self):
-        """ the turn re-followed with the same box on screen -> no second card; a different box -> a new card."""
+        """the turn re-followed with the same box on screen -> no second card; a different box -> a new card."""
         hl._state["legacy_card"] = None
         io, _ = self.run_turn("x", [[]] * 20, states=("idle", "permission_prompt"), pane=_pane(PERM_PANE))
         self.assertEqual(len(io.kinds("legacy")), 1)
@@ -1239,7 +1239,7 @@ class Permission(unittest.TestCase):
         return call, calls
 
     def test_tap_with_the_box_gone_sends_no_key(self):
-        """ '1321' was four taps typed into an idle REPL. No box on the pane -> no key, card closed."""
+        """'1321' was four taps typed into an idle REPL. No box on the pane -> no key, card closed."""
         call, calls = self.bridge("permission_prompt", pane=["● done", "❯ ", "  ⏵⏵ auto mode on (shift+tab to cycle)"])
         hl._state["waiting_permission"] = True
         hl.on_button(self.cq(), "hd:1", "t", call=call)
@@ -1287,7 +1287,7 @@ class Permission(unittest.TestCase):
 
 
 class Undelivered(unittest.TestCase):
-    """ item 1: a reply that never reached alex is told to the head ONCE, at the start of its next prompt."""
+    """a reply that never reached alex is told to the head ONCE, at the start of its next prompt."""
     def setUp(self):
         for p in (hl.UNDELIVERED, hl.MIDTURN):
             if os.path.exists(p):
@@ -1318,7 +1318,7 @@ class Undelivered(unittest.TestCase):
 
 
 class Midturn(unittest.TestCase):
-    """ item 5: a message sent while a turn runs is written for the hook to hand over."""
+    """a message sent while a turn runs is written for the hook to hand over."""
     def setUp(self):
         if os.path.exists(hl.MIDTURN):
             os.remove(hl.MIDTURN)
@@ -1342,7 +1342,7 @@ class Midturn(unittest.TestCase):
 
 
 class Voice(unittest.TestCase):
-    """ a voice note gets its transcript echoed at once, and the answer comes back as a voice note with its text."""
+    """a voice note gets its transcript echoed at once, and the answer comes back as a voice note with its text."""
     def test_voice_block_and_speakable(self):
         body, said = hl.voice_block("Here's the plan.\nVOICE: Short version, all good.\n| a | b |")
         self.assertEqual(said, "Short version, all good.")
@@ -1478,7 +1478,7 @@ class Stop(unittest.TestCase):
 
 
 class EventState(unittest.TestCase):
-    """ item 2: busy/idle comes from the head's own hook events."""
+    """busy/idle comes from the head's own hook events."""
     def run_(self, events):
         return hl.head_state(read=lambda off: (events, 0), size=lambda: 0)
 
@@ -1534,7 +1534,7 @@ class Reactions(unittest.TestCase):
 
 
 class Video(unittest.TestCase):
-    """ Telegram's round video messages reach the head, and any video comes with how to see it."""
+    """Telegram's round video messages reach the head, and any video comes with how to see it."""
     def test_round_video_is_a_media_kind(self):
         self.assertEqual(hl.media_kind({"video_note": {"file_id": "x"}}), "video_note")
         self.assertEqual(hl.media_kind({"video": {"file_id": "x"}}), "video")
@@ -1617,7 +1617,7 @@ class Prep(unittest.TestCase):
 
 
 class ClipAuto(unittest.TestCase):
-    """ item 2: the lane runs clip.py itself, so the head always gets the sheet + transcript."""
+    """the lane runs clip.py itself, so the head always gets the sheet + transcript."""
     def res(self, rc=0, out="sheet: /s.png\ntranscript: hi", err=""):
         return type("R", (), {"returncode": rc, "stdout": out, "stderr": err})()
 
@@ -1672,7 +1672,7 @@ class ClipAuto(unittest.TestCase):
 
 
 class Live(unittest.TestCase):
-    """ step 2: a Mini App push-to-talk clip becomes a heard line + a queued turn."""
+    """a Mini App push-to-talk clip becomes a heard line + a queued turn."""
     def setUp(self):
         hl._q.clear(); hl._state["worker"] = object(); SENT.clear(); API.clear()
         hl.HEAD_THREADS[OWNER] = 777
@@ -1783,7 +1783,7 @@ class Live(unittest.TestCase):
 
 
 class Ledger(unittest.TestCase):
-    """ replies, forwards and answers in the lab chat history; context handed to the head."""
+    """replies, forwards and answers in the lab chat history; context handed to the head."""
     def setUp(self):
         hl._q.clear(); hl._state["worker"] = object(); hl._state["running"] = False
         hl.HEAD_THREADS[OWNER] = 777
@@ -2106,7 +2106,7 @@ class Relay(unittest.TestCase):
         rich = [kw for meth, kw in API if meth == "sendRichMessage"]
         self.assertFalse(rich[-1]["rich_message"]["markdown"].startswith("Atlas says:"))
 
-    # ---- "/j stop" (, 2026-10-29): a control job, not a queued turn
+    # ---- "/j stop" (2026-10-29): a control job, not a queued turn
     def _stop_setup(self):
         calls, replies, marks = [], [], []
         self._old = (hl.mark_stopped, list(hl._q))
@@ -2218,7 +2218,7 @@ class RelayButton(unittest.TestCase):
 
 
 class RenameHead(unittest.TestCase):
-    """ a topic rename updates the title; /renamehead moves the lane; the gateway swaps its loaded module."""
+    """a topic rename updates the title; /renamehead moves the lane; the gateway swaps its loaded module."""
 
     class Lane:
         def __init__(self, name, tid):
@@ -2730,7 +2730,7 @@ class UsageTest(unittest.TestCase):
 
 
 class TopicCreatedTest(unittest.TestCase):
-    """ alex makes a new topic in his DM -> new_lane.py builds its head; anything else is left alone."""
+    """alex makes a new topic in his DM -> new_lane.py builds its head; anything else is left alone."""
 
     def _m(self, uid=OWNER, chat=None, tid=777001, name="Garden"):
         return {"message_id": 5, "from": {"id": uid}, "chat": chat or {"id": uid, "type": "private"},
@@ -2844,7 +2844,7 @@ GONE_BODY = "Bad Request: message to react not found"
 
 
 class GoneCheck(unittest.TestCase):
-    """ a message alex deleted while it was queued never reaches the head. Fail open on anything else. No hold."""
+    """a message alex deleted while it was queued never reaches the head. Fail open on anything else. No hold."""
     def setUp(self):
         hl._q.clear(); hl._state["worker"] = object(); hl._state["running"] = False
         hl.HEAD_THREADS[OWNER] = 777
@@ -2951,7 +2951,7 @@ class GoneCheck(unittest.TestCase):
         finally:
             hl._turn, hl.message_gone, hl._wake.wait, time.sleep, hl.GONE_MIN_AGE_S = real
         self.assertEqual(delivered, [(71, "retyped")])
-        self.assertEqual(slept, [], "the check must never delay delivery (the owner: no hold)")
+        self.assertEqual(slept, [], "the check must never delay delivery (The owner: no hold)")
         self.assertEqual([kw["message_id"] for e, kw in self.log if kw.get("event2") == "dropped_deleted"], [70])
 
 
@@ -3039,7 +3039,7 @@ class Burst(GoneCheck):
         self.assertEqual(hl._burst("t", *self.msg(4, 1000.0), sleep=sleep, now=now, gone=lambda *a, **k: True), (None, None))
 
 class MidturnOnce(GoneCheck):
-    """ a message sent mid-turn reaches that turn and is not run again as its own turn."""
+    """a message sent mid-turn reaches that turn and is not run again as its own turn."""
     def setUp(self):
         super().setUp()
         self._mt = (hl.MIDTURN, hl.MIDTURN_DONE)
@@ -3240,7 +3240,7 @@ class AlbumOneTurn(GoneCheck):
         self.assertEqual(got, ["[photo]"])
 
 class FollowUps(unittest.TestCase):
-    """ a turn the head starts itself (job finished, reminder) still reaches the thread, marked."""
+    """a turn the head starts itself (job finished, reminder) still reaches the thread, marked."""
     def setUp(self):
         hl._q.clear(); hl._state["running"] = False; hl._state["busy_n"] = 0
         hl._state.pop("fu_off", None)
@@ -3376,7 +3376,7 @@ class FollowUps(unittest.TestCase):
 
 
 def test_parse_permission_skips_numbered_list_in_reply():
-    """ a numbered list in the head's reply above the box was posted as the permission question."""
+    """a numbered list in the head's reply above the box was posted as the permission question."""
     pane = ["● Before I post, three things to confirm:",
             "  1. Channel: Skywolf Chronicles, unless you want it somewhere else.",
             "  3. Shorts: it's vertical and under 3 minutes.",

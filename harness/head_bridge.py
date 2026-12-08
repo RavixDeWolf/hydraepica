@@ -181,7 +181,7 @@ _PERM = re.compile(r"(^\s*[│|]?\s*(do you want to (proceed|make this edit|crea
                    r"|^\s*[│|]?\s*[❯>]?\s*1\.\s*yes\b[^\n]*\n(?:[^\n]*\n){0,4}?\s*[│|]?\s*[❯>]?\s*2\.\s)", re.I | re.M)
 # BUSY = something RUNNING right now: the footer's "esc to interrupt", or a spinner line still counting ("✶ Cooking… (1m 7s").
 # NOT a bare glyph or word: a finished turn leaves "✻ Worked for 2m" on screen and the reply text can say "thinking",
-# and that read as busy for 5 idle minutes on 2026-10-24 -- every wait-for-idle hung.
+# and that read as busy for 5 idle minutes on 2026-10-24 (ticket 361) -- every wait-for-idle hung.
 _BUSY = re.compile(r"(esc to interrupt|^\s*[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏✻✶✳✢·*]\s*\w+…\s*\(\d)", re.I | re.M)
 _IDLE = re.compile(r"(^\s*[>│❯]\s*$|^\s*[>❯]\s|\? for shortcuts|bypass permissions|accept edits|auto mode on|shift\+tab to cycle)", re.M)
 
