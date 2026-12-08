@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-08 (later)
 
-Integrations, also asked for by the beta tester. (commit SHA)
+Integrations, also asked for by the beta tester. (commit 491e60d)
 
 - **Mail for heads, from your own server.** With `heads = true` under `[mail]`, heads can list, read, search and
   draft mail over IMAP. They can never send by themselves: a draft arrives in your chat with Send and Discard
