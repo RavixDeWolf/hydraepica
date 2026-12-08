@@ -137,10 +137,17 @@ checks that a mode is set; which one is your choice.
 For the phone stage, put an HTTPS reverse proxy in front of `~/.local/state/harness/stage.sock` and set it as the
 bot's Mini App URL; keep `/api/push*` reachable from the host only.
 
+### Make it yours, keep it current
+
+- **[Give your agent an identity](docs/identity.md)**: a name, a voice and your own rules, with a full example in
+  [`examples/identity-example.md`](examples/identity-example.md). You can ask your agent to do it for you.
+- **[Keeping up to date](docs/updating.md)**: `tools/update.py` pulls the new version, shows what changed, checks
+  your setup and (with `--apply`) installs and restarts. Or ask your agent: "Update the harness."
+
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 704 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 710 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```

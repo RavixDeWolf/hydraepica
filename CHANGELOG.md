@@ -3,6 +3,19 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-08
+
+Two guides asked for by the first beta tester. (commit SHA)
+
+- **Give your agent an identity.** `docs/identity.md` explains what goes in the main head's `CLAUDE.md` (a name, a
+  voice, your rules, about you, about your machines) and gives a message you can send so the agent writes it for
+  you. A full example is in `examples/identity-example.md`.
+- **Updating: `tools/update.py`.** Pulls the new version, prints what's new from this changelog, installs new
+  packages, compares your installed services with the repo, lists changed head templates and runs the setup check.
+  It changes nothing outside the repo unless you add `--apply`, which backs up your old services before installing
+  the new ones and then restarts. It stops instead of overwriting files you edited. `docs/updating.md` covers it,
+  including how to undo an update.
+
 ## 2026-12-07
 
 Fixes from the first outside beta test, a fresh Ubuntu 24.04 machine. Every test passed there, but the services
