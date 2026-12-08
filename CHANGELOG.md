@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-08 (evening)
 
-Long-term memory, the fourth item from the beta tester's feedback. (commit SHA)
+Long-term memory, the fourth item from the beta tester's feedback. (commit 37f244e)
 
 - **Memory every head can search.** A new hub tool, `memory`: remember a note, search, see recent notes, forget
   one. Keyword search works with no setup. Add a small embeddings model (Ollama's `nomic-embed-text` runs on a CPU)
