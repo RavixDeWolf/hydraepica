@@ -12,6 +12,9 @@ Send this in any topic:
 
 The first run changes nothing outside the repo, so it's safe to ask for any time.
 
+**First time only:** installs from before 2026-12-08 don't have `tools/update.py` yet. Run `git pull` in the repo
+once to get it.
+
 ## By hand
 
 ```bash
