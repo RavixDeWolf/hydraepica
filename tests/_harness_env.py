@@ -70,10 +70,16 @@ lines = ["Nice try, Pat.", "Access denied.", "This line is for the owner only."]
 ''')
 for _d in ("state", "heads"):
     os.makedirs(os.path.join(_ROOT, _d))
-for _k in [k for k in os.environ if k.startswith(("HEAD_", "HEADSAFE_"))]:
-    del os.environ[_k]                  # run from inside a head, these point at that head's LIVE state
+# Run from inside a head, these point at that head's LIVE state (or hold its real token): drop every one of them, and
+# move HOME, so the "~/..." fallbacks land in the throwaway dir too. test_env_seal.py fails if the code grows a new one.
+SEALED = ("HEAD_", "HEADSAFE_", "HARNESS_", "STAGE_", "LIVE_", "FIXHINT_", "NEW_LANE_", "BG_RUNS", "CHAT_DB", "REDACT_LOG",
+          "JRELAY_SSH", "TG_LOCAL_BOT_API")
+for _k in [k for k in os.environ if k.startswith(SEALED)]:
+    del os.environ[_k]
+os.makedirs(os.path.join(_ROOT, "home"))
+os.environ["HOME"] = os.path.join(_ROOT, "home")
 os.environ["HEAD_STATE_DIR"] = os.path.join(_ROOT, "state")
 os.environ["HARNESS_CONFIG"] = _CFG
-os.environ.setdefault("HARNESS_BOT_TOKEN", "123:test")
-os.environ.setdefault("TEST_TV_KEY", "tv-key-0123456789abcdef0123456789abcdef")
+os.environ["HARNESS_BOT_TOKEN"] = "123:test"
+os.environ["TEST_TV_KEY"] = "tv-key-0123456789abcdef0123456789abcdef"
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "harness"))
