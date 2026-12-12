@@ -68,6 +68,11 @@ id = 444444444
 name = "Pat"
 lines = ["Nice try, Pat.", "Access denied.", "This line is for the owner only."]
 ''')
+for _d in ("state", "heads"):
+    os.makedirs(os.path.join(_ROOT, _d))
+for _k in [k for k in os.environ if k.startswith(("HEAD_", "HEADSAFE_"))]:
+    del os.environ[_k]                  # run from inside a head, these point at that head's LIVE state
+os.environ["HEAD_STATE_DIR"] = os.path.join(_ROOT, "state")
 os.environ["HARNESS_CONFIG"] = _CFG
 os.environ.setdefault("HARNESS_BOT_TOKEN", "123:test")
 os.environ.setdefault("TEST_TV_KEY", "tv-key-0123456789abcdef0123456789abcdef")

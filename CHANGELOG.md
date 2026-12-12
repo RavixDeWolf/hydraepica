@@ -17,6 +17,8 @@ A second opinion on finished turns, and a re-check that interrupts less. Both st
   64 clean turns; small local models caught 5 to 7. Treat it as a hint.
 - **Re-check holds fewer good replies.** "When you're done" is no longer read as a claim, your own read-only scripts
   count as checking, and looking at a screenshot no longer hides the checks before it.
+- **Running the tests from inside a head no longer touches that head.** They used to pick up its live state folder,
+  and could clear its waiting mid-turn messages. On an older version, run the tests from a plain terminal instead.
 - **Guards leave a dated proof line** when they act, so `ship_check` can tell a guard that fired from one that never
   ran. The ship-a-gate skill shows how.
 
