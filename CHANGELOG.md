@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-12
 
-A second opinion on finished turns, and a re-check that interrupts less. Both stay off until you turn them on.
+A second opinion on finished turns, and a re-check that interrupts less. Both stay off until you turn them on. (commit 9fd37e3)
 
 - **Turn judge (new, optional).** A second model reads some of your heads' finished turns and logs what it finds: a
   claim nothing checked, a question left unanswered, a step handed to you that the head could have done. On idea
