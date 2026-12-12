@@ -59,6 +59,8 @@ the terminal. The screen is read only for login and trust prompts.
 | `harness/hooks/head_hook.py` | Claude Code hook: every event to `events.jsonl`; permission requests wait for your tap. |
 | `harness/hooks/fixhint.py` | Optional: when a command fails, the head is shown the fix from your own lessons (`fixhint.py add "error" "fix"`). Strict matching, one hint per failure, nothing until you record a first lesson. |
 | `harness/hooks/leakcheck.py` | Demo-safe lanes: a reply or step that would show an IP, a path, a key or a name you list is held, images OCR'd. |
+| `harness/hooks/recheck.py` | Optional: holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn. |
+| `harness/hooks/turn_judge.py` | Optional: a second model reads some finished turns and logs the slips it finds. Log only. Judged turns go to the endpoint you name. |
 | `harness/vault.py` | Encrypted secrets: `set` / `list` (fingerprints) / `run --env`; `vault:NAME` in the config; a write-only form in the stage's Settings. |
 | `harness/stage/mail.py` | Optional Mail tab: your own mailbox over IMAP/SMTP, plain text only, confirms on send and delete, every action audited. |
 | `harness/hostload.py` | `/ram /vram /storage /load /loadavg` for this machine or any in `[machines]` (Linux, Mac, Windows). |
@@ -153,7 +155,7 @@ bot's Mini App URL; keep `/api/push*` reachable from the host only.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # 727 tests; every one runs against a throwaway config and state dir
+.venv/bin/python -m pytest tests/          # 767 tests; every one runs against a throwaway config and state dir
 node tests/test_browser_page.js            # the stage page's logic against the real index.html
 python3 safety/test_ship_check.py          # ship_check's own suite
 ```

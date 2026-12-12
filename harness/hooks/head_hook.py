@@ -128,6 +128,7 @@ def midturn_note():
     return "\n".join(out)
 
 
+SPAWN = None                                       # tests inject a fake; None = a real detached judge
 BG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tg", "bg.py")
 SELF_REPORTING = ("bg.py", "progress_driver", "tg.py progress")      # these already show their own bar
 
@@ -192,7 +193,7 @@ def handle(d, out=sys.stdout):
             if recheck.enabled(D):
                 tools = recheck.turn_tools(d.get("transcript_path") or "")
                 why = recheck.decide(d, tools)
-                recheck.log(D, {"held": bool(why), "again": bool(d.get("stop_hook_active")),
+                recheck.log(D, {"held": bool(why), "rule": recheck.rule_of(why), "again": bool(d.get("stop_hook_active")),
                                 "tools": len(tools or []), "reply": (d.get("last_assistant_message") or "")[:200]})
                 if why:                            # logged as StopHeld, NOT Stop, so the lane keeps waiting
                     append({"event": "StopHeld", "reason": why[:120]})
@@ -202,6 +203,14 @@ def handle(d, out=sys.stdout):
             append({"event": "recheck_error", "error": str(e)[:200]})
     if ev != "PermissionRequest" or not remote_active():
         append({"event": ev, "data": d})
+        if ev == "Stop":
+            try:                                   # optional: a second model reads the finished turn, log only
+                import turn_judge
+                if turn_judge.enabled(D) and turn_judge.spool_turn(D, d, spawn=SPAWN):
+                    append({"event": "JudgeStarted"})
+            except Exception as e:                 # never break the head for a judge; log it
+                append({"event": "judge_error", "error": str(e)[:200]})
+            return
         if ev == "PostToolUseFailure":             # optional: a failed command is looked up in the lessons DB
             try:
                 import fixhint

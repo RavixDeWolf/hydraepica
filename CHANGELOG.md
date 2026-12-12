@@ -3,6 +3,23 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-12
+
+A second opinion on finished turns, and a re-check that interrupts less. Both stay off until you turn them on.
+
+- **Turn judge (new, optional).** A second model reads some of your heads' finished turns and logs what it finds: a
+  claim nothing checked, a question left unanswered, a step handed to you that the head could have done. On idea
+  turns it also writes the best case against the answer. It only writes a log; it never holds or changes a reply.
+  Read it with `harness/hooks/turn_judge.py recent`.
+- **Know what it sends.** A judged turn goes to the endpoint you choose, command output included. Keys and passwords
+  are masked by pattern first, which won't catch everything, so use a local model if your turns must stay home.
+- **Know how good it is.** In our own test the best hosted model caught 13 of 27 known slips and wrongly flagged 9 of
+  64 clean turns; small local models caught 5 to 7. Treat it as a hint.
+- **Re-check holds fewer good replies.** "When you're done" is no longer read as a claim, your own read-only scripts
+  count as checking, and looking at a screenshot no longer hides the checks before it.
+- **Guards leave a dated proof line** when they act, so `ship_check` can tell a guard that fired from one that never
+  ran. The ship-a-gate skill shows how.
+
 ## 2026-12-08 (late)
 
 Privacy cleanup. (commit dd9f16f)

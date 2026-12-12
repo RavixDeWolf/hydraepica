@@ -1,0 +1,17 @@
+MUTANTS = [
+ ("loop guard gone", '    if d.get("stop_hook_active"):', '    if False:'),
+ ("done after a change passes", 'and (not tools or is_change(*tools[-1])):', 'and (not tools):'),
+ ("done with no tools passes", 'and (not tools or is_change(*tools[-1])):', 'and (tools and is_change(*tools[-1])):'),
+ ("absence ignores a search", ' and not any(is_look(*t) for t in tools):', ':'),
+ ("absence never held", '    if claims(ABSENCE, text)', '    if False and claims(ABSENCE, text)'),
+ ("conditional guard gone", 'return any(not NOT_A_CLAIM.search(', 'return any(True or NOT_A_CLAIM.search('),
+ ("guard swallows real claims", 'return any(not NOT_A_CLAIM.search(', 'return any(NOT_A_CLAIM.search('),
+ ("a change counts as a look", 'or not is_change(tool, inp))', 'or True)'),
+ ("quiet output counts as a change", 'QUIET.sub("", (inp or {}).get("command", ""))', '(inp or {}).get("command", "")'),
+ ("turn never resets", '            out = []                                       #', '            pass                                       #'),
+ ("notes split the turn", ' or (r.get("isMeta") and not r.get("promptSource")):', ':'),
+ ("scheduled prompts are not turns", '(r.get("isMeta") and not r.get("promptSource"))', 'r.get("isMeta")'),
+ ("blocks blind", '    if tools is None:                                      # transcript unreadable: never block blind\n        return None', '    if tools is None:\n        tools = []'),
+ ("no proof line", '        if rec.get("held"):', '        if False:'),
+ ("on by default", '        return bool(config.section("head").get("recheck"))', '        return True'),
+]

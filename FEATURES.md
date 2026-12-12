@@ -62,6 +62,7 @@ the web version from this file.
 - **Mail for heads** (2026-12-08, off by default): heads read, search and draft mail from your own server; only your tap on Send sends it (docs/integrations.md).
 - **Fix hints** (2026-12-04, off until you add a lesson): when a command fails like one you've seen before, the head is shown the fix you recorded.
 - **Re-check** (2026-11-15, off by default): holds a "done" with nothing checked, or a "can't" with nothing searched, once per turn.
+- **Turn judge** (2026-12-12, off by default): a second model reads some finished turns and logs unchecked claims, missed questions and, on idea turns, the best case against the answer. Log only: it never holds or changes a reply.
 
 ## Setting up
 

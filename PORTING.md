@@ -5,6 +5,7 @@ Lab features that are not in the public core yet. Each one is tagged `hydra:core
 
 | Feature | Tag | Notes |
 |---|---|---|
+| Re-check holds a clock time or ETA given without reading the clock | hydra:core | Waiting: the lab is still fixing its timing bug |
 
 ## Ported
 
@@ -28,6 +29,8 @@ Lab features that are not in the public core yet. Each one is tagged `hydra:core
 | Vault: encrypted secrets, `vault:NAME` in the config, write-only add/replace from the stage's Settings | hydra:core | `harness/vault.py`, `/api/vault*` |
 | Mail tab: bring-your-own IMAP/SMTP, password from the vault | hydra:plugin | `harness/stage/mail.py`, `/api/mail*` (a new build; the lab's tab frames its own mail service) |
 | Hold a done / can't reply once until the head has looked | hydra:plugin | `harness/hooks/recheck.py`, off by default |
+| Turn judge: a second model logs slips in finished turns, shadow mode | hydra:plugin | `harness/hooks/turn_judge.py`, `[judge]`, off by default |
+| Re-check: fewer false holds, dated proof line per hold | hydra:plugin | `harness/hooks/recheck.py`, `safety/ship_reply_checks.json` |
 | Idle sleep: an unused head's session ends to free memory, any message or socket send wakes it (⏰ Waking Head); the idle clock survives restarts; Always-on per head from Settings > Heads | hydra:core | `harness/head_bridge.py` (`HEAD_IDLE_SLEEP_S`, off by default), `harness/head_lane.py`, `/api/heads*` |
 | A comment and the forward sent right after it are one turn | hydra:core | `harness/head_lane.py` (`FWD_JOIN_S`, mid-turn while a turn starts) |
 | Highlight-to-comment on html stage pages; Send hands the notes to the publishing head | hydra:core | `harness/stage/stage_comments.py`, `/api/comments` |

@@ -70,6 +70,17 @@ url = "https://openrouter.ai/api/v1/chat/completions"
 model = "meta-llama/llama-3.1-8b-instruct"
 key_env = "OPENROUTER_API_KEY"
 
+# Optional: a second model reads some finished turns and logs the slips it finds (shadow mode: log only, nothing is
+# held or changed). Judged turns go to this url, your messages and command output included, with keys masked by
+# pattern: use a local model if your turns must stay home. See harness/hooks/turn_judge.py.
+# [judge]
+# url = "http://127.0.0.1:11434/v1/chat/completions"
+# model = "your-model"
+# key_env = "vault:JUDGE_KEY"        # hosted endpoints only
+# sample = 5                         # ordinary turns: 1 in 5; held and idea turns: always
+# max_per_day = 100                  # per head
+# opposing_view = true
+
 # Product bots whose owner can /j the agent through them; each is answered by its own head lane.
 # [[bots]]
 # name = "shop"

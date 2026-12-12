@@ -38,6 +38,11 @@ Say what you found, how to reproduce it, and what it lets someone do. You will g
   (never a URL ticket). Sending and deleting need a sign-in under 15 minutes old and an explicit confirm. Mail is
   shown as plain text, never rendered as HTML. Every action is a line in `mail_audit.jsonl` (no bodies, no passwords).
 
+- **Turn judge (optional):** off until `[judge]` names a url and a model. Each judged turn (your message, the reply, the
+  tool calls and their results) is sent to that url. Keys, tokens and passwords are masked by pattern before the turn
+  is written to disk or sent; that catches common shapes, not every secret, and other private text is not masked. Its
+  files are mode 600, the turn is deleted after judging, and heads in demo-safe mode are never judged.
+
 ## Known limits
 
 - The heads run as an ordinary Unix user. `headsafe`'s "the safety net is off limits" is a rule plus a deny list,

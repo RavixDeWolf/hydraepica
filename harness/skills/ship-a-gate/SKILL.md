@@ -43,6 +43,11 @@ MUTANTS = [
 | `process` | the running process started after the code last changed |
 | `live_proof` | a real end-to-end result exists and is newer than the code |
 
+**Give your guard a proof line.** `live_proof` needs a line it can date. When the guard really acts, append one plain
+line that starts with the time and its UTC offset, such as `2026-01-31T09:15:00-0600 HELD done`
+(`time.strftime("%Y-%m-%dT%H:%M:%S%z")`). An epoch number inside a JSON row does not count. Examples:
+`recheck_held.log` and `judge_judged.log`, and the manifest `safety/ship_reply_checks.json`.
+
 **Reading the result:**
 - `SURVIVED` means your tests can't see that bug. Write the test; don't delete the mutant.
 - `NOT_APPLIED` means the anchor matched zero or several times. Fix the anchor.
