@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """changelog_page.py [CHANGELOG.md] [out.html] - the web changelog, built from CHANGELOG.md so the two never drift.
 
-Understands the small subset CHANGELOG.md uses: '## date' headings, '- ' bullets (continued on indented lines),
+Understands the small subset CHANGELOG.md uses: '## date' headings, an optional intro paragraph, '- ' bullets (continued on indented lines),
 **bold**, `code`, [text](https://...) links and "(commit abc1234)", which links to the commit when --repo is given.
 Everything else is escaped. Names and addresses of your install come from the flags, never from this file:
   changelog_page.py CHANGELOG.md out.html --repo https://github.com/you/repo --footer "A project by you."
@@ -26,6 +26,7 @@ h1{font-size:clamp(2rem,6vw,2.8rem);margin:0;letter-spacing:-.02em}
 code{font:.9em ui-monospace,Menlo,monospace;color:var(--acc2);overflow-wrap:anywhere}
 a{color:var(--acc)}
 .entry h2{margin:40px 0 10px;font-size:1.1rem;color:var(--acc2)}
+.entry .intro{margin:0 0 8px;color:var(--ink)}
 .entry ul{margin:0;padding-left:1.2rem}.entry li{margin:.55rem 0;color:var(--dim)}.entry li b{color:var(--ink)}
 footer{margin:64px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid var(--line);padding-top:20px}
 """
@@ -42,17 +43,22 @@ def inline(text, repo=""):
 
 
 def parse(md):
-    """-> [(date, [bullet text, ...])], in file order."""
+    """-> [(date, intro, [bullet text, ...])], in file order. The intro is the plain text between a date heading and
+    its first bullet (often where the entry's "(commit SHA)" sits)."""
     out, cur = [], None
     for line in md.splitlines():
         if line.startswith("## "):
-            cur = (line[3:].strip(), [])
+            cur = [line[3:].strip(), "", []]
             out.append(cur)
-        elif cur is not None and line.startswith("- "):
-            cur[1].append(line[2:].strip())
-        elif cur is not None and line.startswith("  ") and cur[1] and line.strip():
-            cur[1][-1] += " " + line.strip()
-    return out
+        elif cur is None or not line.strip():
+            continue
+        elif line.startswith("- "):
+            cur[2].append(line[2:].strip())
+        elif line.startswith("  ") and cur[2]:
+            cur[2][-1] += " " + line.strip()
+        elif not cur[2]:
+            cur[1] = (cur[1] + " " + line.strip()).strip()
+    return [tuple(e) for e in out]
 
 
 def links(repo):
@@ -60,8 +66,9 @@ def links(repo):
 
 
 def render(md, repo="", footer=""):
-    body = "\n".join(f'<section class="entry" id="{html.escape(d)}"><h2>{html.escape(d)}</h2><ul>'
-                     + "".join(f"<li>{inline(b, repo)}</li>" for b in items) + "</ul></section>" for d, items in parse(md))
+    body = "\n".join(f'<section class="entry" id="{html.escape(d)}"><h2>{html.escape(d)}</h2>'
+                     + (f'<p class="intro">{inline(intro, repo)}</p>' if intro else "") + "<ul>"
+                     + "".join(f"<li>{inline(b, repo)}</li>" for b in items) + "</ul></section>" for d, intro, items in parse(md))
     return f"""<!doctype html>
 <html lang="en">
 <head>

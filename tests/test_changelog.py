@@ -46,3 +46,24 @@ def test_repo_flag_must_be_https():
 
 def test_footer_is_escaped():
     assert "<footer>a &lt;b&gt;</footer>" in cp.render("## d\n\n- x\n", footer="a <b>")
+
+
+def test_the_intro_line_and_its_commit_link_are_kept():
+    md = "## 2026-12-12\n\nA second opinion on finished turns. (commit 9fd37e3)\n\n- **Turn judge.** x\n"
+    page = cp.render(md, "https://example.com/r")
+    assert '<p class="intro">A second opinion on finished turns. <a href="https://example.com/r/commit/9fd37e3">9fd37e3</a></p>' in page
+    assert page.count("<li>") == 1
+
+
+def test_every_intro_and_commit_marker_of_the_real_changelog_is_on_the_page():
+    md = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+    page = cp.render(md, "https://example.com/r")
+    import re
+    for sha in re.findall(r"\(commit ([0-9a-f]{7,40})\)", md):
+        assert f"/commit/{sha}" in page, sha
+    assert "Plain-English notes" not in page          # text above the first date is not an entry
+
+
+def test_only_text_before_the_first_bullet_is_the_intro():
+    (_d, intro, items), = cp.parse("## d\n\nIntro.\n\n- a\nstray line after the bullets\n")
+    assert intro == "Intro." and items == ["a"]

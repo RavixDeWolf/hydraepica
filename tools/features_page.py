@@ -24,7 +24,7 @@ def code(repo):
 
 
 def render(md, repo="", footer=""):
-    groups = parse(md)
+    groups = [(g, items) for g, _intro, items in parse(md)]
     body = "\n".join(f'<section class="entry"><h2>{html.escape(g)}</h2><ul>'
                      + "".join(f"<li>{item(b, repo)}</li>" for b in items) + "</ul></section>" for g, items in groups)
     n = sum(len(i) for _, i in groups)

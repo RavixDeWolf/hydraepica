@@ -3,6 +3,13 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-13
+
+A fix for the web changelog.
+
+- **Each entry's opening line is back on the changelog page,** with its link to the commit. The page used to show
+  only the bullets, so recent entries had no commit link.
+
 ## 2026-12-12
 
 A second opinion on finished turns, and a re-check that interrupts less. Both stay off until you turn them on. (commit 9fd37e3)
