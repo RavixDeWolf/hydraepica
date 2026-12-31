@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-13
 
-A fix for the web changelog.
+A fix for the web changelog. (commit 97a9cca)
 
 - **Each entry's opening line is back on the changelog page,** with its link to the commit. The page used to show
   only the bullets, so recent entries had no commit link.
