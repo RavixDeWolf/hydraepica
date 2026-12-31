@@ -3,6 +3,12 @@
 Plain-English notes on every HydraEpica update, newest first. Each entry links to its commit.
 `tools/changelog_page.py` builds the web version from this file.
 
+## 2026-12-31
+
+A new add-on list in the README.
+
+- **Search Rocket** is listed as the first add-on: a separate, optional search tool for your own notes and chats.
+
 ## 2026-12-13
 
 A fix for the web changelog. (commit 97a9cca)

@@ -152,6 +152,14 @@ bot's Mini App URL; keep `/api/push*` reachable from the host only.
 - **[Keeping up to date](docs/updating.md)**: `tools/update.py` pulls the new version, shows what changed, checks
   your setup and (with `--apply`) installs and restarts. Or ask your agent: "Update the harness."
 
+## Add-ons
+
+Separate projects that work well with a head. Each installs on its own; nothing here depends on them.
+
+- **[Search Rocket](https://github.com/TLC-AI-Lab/searchrocket)**: search your own notes and chats every way at
+  once (keyword, meaning, spelling, neighbours), merge and rerank once, and say plainly when nothing matched.
+  A head can call its CLI like any other tool.
+
 ## Tests
 
 ```bash
