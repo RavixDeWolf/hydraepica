@@ -5,7 +5,7 @@ Plain-English notes on every HydraEpica update, newest first. Each entry links t
 
 ## 2026-12-31
 
-A new add-on list in the README.
+A new add-on list in the README. (commit 2bc09d6)
 
 - **Search Rocket** is listed as the first add-on: a separate, optional search tool for your own notes and chats.
 
